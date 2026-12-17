@@ -1,0 +1,66 @@
+name: Bug Report
+description: Report a website bug, broken route, accessibility issue, or Learning Academy problem.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not report security vulnerabilities here.** Follow [SECURITY.md](../../SECURITY.md) for responsible disclosure.
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: Short description of the issue.
+    validations:
+      required: true
+  - type: input
+    id: route
+    attributes:
+      label: Affected route or component
+      description: e.g., /learn/linux-system-basics, /team, CyberGlobe
+      placeholder: /learn
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Clear, numbered steps to reproduce the issue.
+      placeholder: |
+        1. Go to '...'
+        2. Click on '...'
+        3. Observe '...'
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device / viewport
+      placeholder: e.g., Chrome 126 on macOS (1280px desktop) / Safari iOS (390px mobile)
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or redacted logs
+      description: Paste screenshots or console errors with any personal data or tokens removed.
+  - type: checkboxes
+    id: privacy_confirm
+    attributes:
+      label: Privacy confirmation
+      options:
+        - label: I confirm this report does not include credentials, tokens, student IDs, or personal data, and is not a security vulnerability report.
+          required: true

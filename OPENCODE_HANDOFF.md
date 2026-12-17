@@ -1,6 +1,8 @@
 # Cyber Nexus — Development Handoff & Architecture Specification for OpenCode
 
-**Document Status:** Analysis & Architecture Handoff (Pre-Implementation)  
+> **Historical Document Notice (Superseded):** This document is preserved as a **historical pre-implementation planning and handoff specification** written before the application codebase was created. The repository is no longer empty, and current implementation details live in [README.md](./README.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/LEARNING_ACADEMY.md](./docs/LEARNING_ACADEMY.md), [docs/CONTENT_GUIDELINES.md](./docs/CONTENT_GUIDELINES.md), and [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+**Document Status:** Historical Pre-Implementation Handoff (Superseded)  
 **Target Repository:** `d:\club\Club_website`  
 **Prepared By:** Lead Software Architect & Frontend Engineering Lead (Antigravity)  
 **Date:** 16 December 2026  

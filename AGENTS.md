@@ -1,7 +1,13 @@
 # Agent Instructions — Cyber Nexus Website
 
-**Single Source of Truth:** [OPENCODE_HANDOFF.md](./OPENCODE_HANDOFF.md)  
-**Agent Communication Protocol:** [.agent-comms/README.md](./.agent-comms/README.md)
+**Current Architecture & Standards:**
+- [Architecture Specification](./docs/ARCHITECTURE.md)
+- [Contribution Guide](./CONTRIBUTING.md)
+- [Content Publishing Guidelines](./docs/CONTENT_GUIDELINES.md)
+- [Learning Academy Guide](./docs/LEARNING_ACADEMY.md)
+- [Agent Communication Protocol](./.agent-comms/README.md)
+
+*(Note: [OPENCODE_HANDOFF.md](./OPENCODE_HANDOFF.md) is preserved as a historical pre-implementation specification and is superseded by the documents above.)*
 
 ## Agent Roles
 - **Antigravity:** Primary implementation agent (architecture, frontend, UI/UX, animations, Playwright testing).
