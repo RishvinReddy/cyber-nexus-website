@@ -87,9 +87,3 @@ Do not add new npm dependencies without a clear, justified need. Before proposin
 - Package licensing compatibility
 
 > **Architectural Boundary:** Do **not** introduce a backend database, user authentication system, or remote sync service for Learning Academy progress, bookmarks, or notes.
-
----
-
-## Licensing and Contributions
-
-This repository currently has **no explicit licence** (see [README.md#licence-status](./README.md#licence-status)). Public visibility does not grant external contributors open-source reuse rights, and no Contributor License Agreement (CLA) or Developer Certificate of Origin (DCO) is currently in place. Repository licensing should be resolved by the repository owner before broadly inviting external code contributions.

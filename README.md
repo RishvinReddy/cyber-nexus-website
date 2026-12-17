@@ -24,7 +24,7 @@ The Cyber Nexus website is a public digital platform for discovering the communi
 - [Development Commands](#development-commands)
 - [Deployment](#deployment)
 - [Privacy, Security, and Learning Data](#privacy-security-and-learning-data)
-- [Contribution, Support, and Licence](#contribution-support-and-licence)
+- [Contribution and Support](#contribution-and-support)
 
 ---
 
@@ -222,23 +222,10 @@ See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) for the full deployment workflow,
 
 ---
 
-## Contribution, Support, and Licence
+## Contribution and Support
 
 - **Contributing:** [CONTRIBUTING.md](./CONTRIBUTING.md)
 - **Code of Conduct:** [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)
 - **Security Policy:** [SECURITY.md](./SECURITY.md)
 - **Support:** [SUPPORT.md](./SUPPORT.md)
 - **Additional Docs:** [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/LEARNING_ACADEMY.md](./docs/LEARNING_ACADEMY.md), [docs/CONTENT_GUIDELINES.md](./docs/CONTENT_GUIDELINES.md)
-
-### Licence Status
-
-No licence has currently been specified for this repository. Public availability does not grant permission to copy, modify, distribute, or otherwise reuse its code or assets.
-
-> **Internal TODO (Repository Owner):** Before selecting and adding a formal licence file, assess and obtain explicit approval covering:
-> - Ownership of the website source code
-> - Contributions from individual student authors
-> - Woxsen University intellectual property requirements
-> - Third-party images and Earth textures (`public/textures/`)
-> - Fonts and icons
-> - Cyber Nexus logos and institutional branding
-> - External datasets and educational content references
