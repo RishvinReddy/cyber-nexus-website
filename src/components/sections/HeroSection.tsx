@@ -14,7 +14,7 @@ const CyberGlobe = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[300px] w-full sm:h-[380px] md:h-[440px] lg:h-[500px] xl:h-[540px]" />
+      <div className="h-[340px] w-full sm:h-[420px] md:h-[480px] lg:h-[560px] xl:h-[600px]" />
     ),
   }
 );
@@ -64,7 +64,7 @@ export function HeroSection() {
             </div>
           </motion.div>
 
-          <div className="lg:col-span-5 lg:-mr-6 xl:-mr-10">
+          <div className="lg:col-span-5 lg:-mr-10 xl:-mr-16">
             <CyberGlobe />
           </div>
         </div>

@@ -1,6 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
+import {
+  authoredLearningPaths,
+  isAuthoredLearningPath,
+  totalAuthoredLessons,
+} from "@/content/learning-modules";
 import {
   learningCategories,
   learningPaths,
@@ -36,6 +42,7 @@ export function LearnCatalog() {
   const [search, setSearch] = useState("");
   const [selectedLevel, setSelectedLevel] = useState<LevelFilter>("all");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
 
   const normalizedSearch = search.trim().toLowerCase();
 
@@ -48,6 +55,8 @@ export function LearnCatalog() {
       .map((category) => ({
         ...category,
         paths: category.paths.filter((path) => {
+          const matchesAvailability =
+            !onlyAvailable || isAuthoredLearningPath(path.slug);
           const matchesLevel =
             selectedLevel === "all" || path.level === selectedLevel;
           const searchableContent = [
@@ -60,11 +69,11 @@ export function LearnCatalog() {
           const matchesSearch =
             normalizedSearch.length === 0 ||
             searchableContent.includes(normalizedSearch);
-          return matchesLevel && matchesSearch;
+          return matchesAvailability && matchesLevel && matchesSearch;
         }),
       }))
       .filter((category) => category.paths.length > 0);
-  }, [normalizedSearch, selectedCategory, selectedLevel]);
+  }, [normalizedSearch, onlyAvailable, selectedCategory, selectedLevel]);
 
   const visiblePaths = filteredCategories.reduce(
     (total, category) => total + category.paths.length,
@@ -91,12 +100,16 @@ export function LearnCatalog() {
   };
 
   const hasFilters =
-    search.length > 0 || selectedLevel !== "all" || selectedCategory !== "all";
+    search.length > 0 ||
+    selectedLevel !== "all" ||
+    selectedCategory !== "all" ||
+    onlyAvailable;
 
   function clearFilters() {
     setSearch("");
     setSelectedLevel("all");
     setSelectedCategory("all");
+    setOnlyAvailable(false);
   }
 
   return (
@@ -110,11 +123,19 @@ export function LearnCatalog() {
         {/* Catalogue overview */}
         <div className="mb-12 grid gap-7 border-b border-border-subtle pb-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <p className="font-mono text-3xl font-semibold text-text-primary">
-              {learningPaths.length.toString().padStart(2, "0")}
+            <p className="font-mono text-3xl font-semibold text-accent-ink">
+              {authoredLearningPaths.length.toString().padStart(2, "0")}
             </p>
             <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-text-secondary">
-              Learning Paths
+              Available Paths ({learningPaths.length} Planned)
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-3xl font-semibold text-text-primary">
+              {totalAuthoredLessons.toString().padStart(2, "0")}
+            </p>
+            <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-text-secondary">
+              Authored Lessons ({totalLessons} Planned)
             </p>
           </div>
           <div>
@@ -123,14 +144,6 @@ export function LearnCatalog() {
             </p>
             <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-text-secondary">
               Technical Domains
-            </p>
-          </div>
-          <div>
-            <p className="font-mono text-3xl font-semibold text-text-primary">
-              {totalLessons.toString().padStart(3, "0")}
-            </p>
-            <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-text-secondary">
-              Total Lessons
             </p>
           </div>
           <div>
@@ -261,24 +274,39 @@ export function LearnCatalog() {
             </div>
           </div>
 
-          {/* Difficulty overview */}
-          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 border-t border-border-subtle pt-5">
-            {levels.slice(1).map((level) => (
-              <div key={level.value} className="flex items-center gap-2">
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    level.value === "beginner"
-                      ? "bg-emerald-500"
-                      : level.value === "intermediate"
-                      ? "bg-amber-500"
-                      : "bg-rose-500"
-                  }`}
-                />
-                <span className="font-mono text-[10px] uppercase tracking-wider text-text-secondary">
-                  {level.label} · {levelCounts[level.value]}
-                </span>
-              </div>
-            ))}
+          {/* Difficulty overview & availability toggle */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-border-subtle pt-5">
+            <div className="flex flex-wrap gap-x-6 gap-y-3">
+              {levels.slice(1).map((level) => (
+                <div key={level.value} className="flex items-center gap-2">
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      level.value === "beginner"
+                        ? "bg-emerald-500"
+                        : level.value === "intermediate"
+                        ? "bg-amber-500"
+                        : "bg-rose-500"
+                    }`}
+                  />
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-text-secondary">
+                    {level.label} · {levelCounts[level.value]}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setOnlyAvailable((prev) => !prev)}
+              aria-pressed={onlyAvailable}
+              className={`cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+                onlyAvailable
+                  ? "border-accent-primary bg-accent-primary font-semibold text-accent-on-primary"
+                  : "border-border-emphasis bg-bg-elevated text-text-secondary hover:border-accent-ink/50 hover:text-text-primary"
+              }`}
+            >
+              Available Now ({authoredLearningPaths.length})
+            </button>
           </div>
         </div>
 
@@ -346,15 +374,28 @@ export function LearnCatalog() {
                         className="pointer-events-none absolute -right-14 -top-14 h-40 w-40 rounded-full bg-accent-ink/[0.035] blur-3xl transition-all duration-500 group-hover:bg-accent-ink/[0.10]"
                       />
 
-                      <div className="relative flex items-center justify-between gap-3">
+                      <div className="relative flex items-center justify-between gap-2">
                         <span className="font-mono text-[10px] tracking-[0.16em] text-text-secondary">
                           PATH / {pathNumbers.get(path.slug)}
                         </span>
-                        <span
-                          className={`rounded-full border px-3 py-1 font-mono text-[9px] uppercase tracking-wider ${levelStyles[path.level]}`}
-                        >
-                          {path.level}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-wider ${
+                              isAuthoredLearningPath(path.slug)
+                                ? "border-accent-ink/40 bg-accent-surface text-accent-surface-ink"
+                                : "border-border-subtle bg-bg-elevated text-text-secondary"
+                            }`}
+                          >
+                            {isAuthoredLearningPath(path.slug)
+                              ? "Available"
+                              : "Planned"}
+                          </span>
+                          <span
+                            className={`rounded-full border px-3 py-0.5 font-mono text-[9px] uppercase tracking-wider ${levelStyles[path.level]}`}
+                          >
+                            {path.level}
+                          </span>
+                        </div>
                       </div>
 
                       <h3 className="relative mt-7 text-xl font-semibold tracking-tight text-text-primary transition-colors duration-300 group-hover:text-accent-ink">
@@ -374,9 +415,18 @@ export function LearnCatalog() {
                             Lessons
                           </span>
                         </div>
-                        <span className="font-mono text-[9px] uppercase tracking-wider text-text-secondary transition-colors group-hover:text-accent-ink">
-                          Learning Path
-                        </span>
+                        {isAuthoredLearningPath(path.slug) ? (
+                          <Link
+                            href={`/learn/${path.slug}`}
+                            className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent-ink transition-opacity hover:opacity-80"
+                          >
+                            Open path <span aria-hidden="true">→</span>
+                          </Link>
+                        ) : (
+                          <span className="font-mono text-[9px] uppercase tracking-wider text-text-secondary">
+                            Coming soon
+                          </span>
+                        )}
                       </div>
                     </article>
                   ))}

@@ -52,7 +52,7 @@ export const learningCategories: LearningCategory[] = [
         description:
           "Conduct responsible open-source investigations using public profiles, images, and archived information.",
         level: "beginner",
-        lessons: 6,
+        lessons: 16,
       },
       {
         slug: "security-basics",
@@ -60,7 +60,7 @@ export const learningCategories: LearningCategory[] = [
         description:
           "Learn essential security concepts, common threats, phishing indicators, and safe online practices.",
         level: "beginner",
-        lessons: 4,
+        lessons: 16,
       },
     ],
   },
@@ -172,7 +172,7 @@ export const learningCategories: LearningCategory[] = [
         description:
           "Understand addressing, ports, protocols, TCP/IP layers, and how devices communicate.",
         level: "beginner",
-        lessons: 13,
+        lessons: 16,
       },
       {
         slug: "packet-captures",
@@ -180,7 +180,7 @@ export const learningCategories: LearningCategory[] = [
         description:
           "Analyze PCAP files with Wireshark and command-line tools to investigate network conversations.",
         level: "beginner",
-        lessons: 13,
+        lessons: 16,
       },
       {
         slug: "service-discovery",

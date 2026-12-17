@@ -183,12 +183,12 @@ export function CyberGlobe() {
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className="relative h-[300px] w-full sm:h-[380px] md:h-[440px] lg:h-[500px] xl:h-[540px]"
+      className="relative h-[340px] w-full sm:h-[420px] md:h-[480px] lg:h-[560px] xl:h-[600px]"
     >
       {show3D ? (
         <Canvas
           dpr={[1, 2]}
-          camera={{ position: [0, 0, 3.95], fov: 42 }}
+          camera={{ position: [0, 0, 3.4], fov: 42 }}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
           onCreated={({ gl }) => {
             if (!gl.getContext()) {

@@ -15,14 +15,14 @@ interface OrbitSpec {
 
 const ORBITS: readonly OrbitSpec[] = [
   {
-    radius: GLOBE_RADIUS * 1.24,
+    radius: GLOBE_RADIUS * 1.15,
     tilt: [0.48, 0.2, 0.35],
     speed: 0.55,
     color: "#B7F000",
     opacity: 0.2,
   },
   {
-    radius: GLOBE_RADIUS * 1.32,
+    radius: GLOBE_RADIUS * 1.21,
     tilt: [-0.62, 0.45, -0.25],
     speed: -0.4,
     color: "#38BDF8",
