@@ -13,6 +13,9 @@ export const metadata: Metadata = {
     icon: [{ url: "/favicon.ico", sizes: "any" }],
     shortcut: "/favicon.ico",
   },
+  verification: {
+    google: "gqSeJRumXVEo6URkxbldpICOXZ9OBRZ3gs-B-9Wu-4k",
+  },
   openGraph: {
     title: `${siteConfig.name} · ${siteConfig.institution}`,
     description: siteConfig.description,
