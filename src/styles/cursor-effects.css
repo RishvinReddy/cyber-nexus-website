@@ -1,0 +1,48 @@
+/* ==========================================================================
+   Premium Interactive Cursor System Styles
+   - Activated only on fine-pointer devices when reduced motion is off.
+   - Preserves native text selection and input cursors at all times.
+   ========================================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-custom-cursor="active"],
+  html[data-custom-cursor="active"] body,
+  html[data-custom-cursor="active"] a,
+  html[data-custom-cursor="active"] button,
+  html[data-custom-cursor="active"] [role="button"],
+  html[data-custom-cursor="active"] [data-cursor] {
+    cursor: none;
+  }
+
+  /* Preserve native text/form cursors for inputs and explicit text zones */
+  html[data-custom-cursor="active"] input,
+  html[data-custom-cursor="active"] textarea,
+  html[data-custom-cursor="active"] select,
+  html[data-custom-cursor="active"] [contenteditable="true"],
+  html[data-custom-cursor="active"] [data-cursor="text"] {
+    cursor: text;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-custom-cursor="active"],
+  html[data-custom-cursor="active"] * {
+    cursor: auto !important;
+  }
+}
+
+/* Cursor-responsive radial spotlight layer */
+.cursor-spotlight-layer {
+  --spotlight-x: 50%;
+  --spotlight-y: 50%;
+  --spotlight-opacity: 0;
+  background: radial-gradient(
+    520px circle at var(--spotlight-x) var(--spotlight-y),
+    color-mix(in srgb, var(--accent-ink) 14%, transparent),
+    color-mix(in srgb, var(--accent-ink) 4%, transparent) 45%,
+    transparent 75%
+  );
+  opacity: var(--spotlight-opacity);
+  transition: opacity 260ms ease;
+  will-change: opacity;
+}

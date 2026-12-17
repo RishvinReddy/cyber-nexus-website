@@ -1,0 +1,418 @@
+"use client";
+
+import * as React from "react";
+import Image from "next/image";
+import { ArrowUpRight, ChevronLeft, ChevronRight, User } from "lucide-react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  type PanInfo,
+} from "framer-motion";
+import type { TeamMember } from "@/lib/schemas/content";
+import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+
+interface TeamHorizontalCarouselProps {
+  members: TeamMember[];
+  label: string;
+}
+
+export function TeamHorizontalCarousel({
+  members,
+  label,
+}: TeamHorizontalCarouselProps) {
+  const [activeIndex, setActiveIndex] = React.useState(0);
+  const [hoveredId, setHoveredId] = React.useState<string | null>(null);
+  const [isPaused, setIsPaused] = React.useState(false);
+  const prefersReducedMotion = useReducedMotion();
+
+  const count = members.length;
+
+  React.useEffect(() => {
+    if (prefersReducedMotion || count <= 1 || isPaused || hoveredId !== null) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % count);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [prefersReducedMotion, count, isPaused, hoveredId]);
+
+  if (members.length === 0) {
+    return null;
+  }
+
+  function goPrev() {
+    setActiveIndex((prev) => (prev - 1 + count) % count);
+  }
+
+  function goNext() {
+    setActiveIndex((prev) => (prev + 1) % count);
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent) {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      goPrev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      goNext();
+    }
+  }
+
+  function handleDragEnd(
+    _: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo
+  ) {
+    const velocityThreshold = 250;
+    if (info.offset.x < -45 || info.velocity.x < -velocityThreshold) {
+      goNext();
+    } else if (info.offset.x > 45 || info.velocity.x > velocityThreshold) {
+      goPrev();
+    }
+  }
+
+  function getRelativeOffset(index: number) {
+    let diff = index - activeIndex;
+    if (diff > count / 2) diff -= count;
+    if (diff < -count / 2) diff += count;
+    return diff;
+  }
+
+  const activeMember = members[activeIndex];
+
+  return (
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={label}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          setIsPaused(false);
+        }
+      }}
+      className="relative rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink"
+    >
+      <div className="sr-only" aria-live="polite">
+        {activeMember
+          ? `Showing ${activeIndex + 1} of ${count}: ${activeMember.name}, ${activeMember.designation}`
+          : ""}
+      </div>
+
+      {prefersReducedMotion ? (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {members.map((member, idx) => (
+            <CarouselPortraitCard
+              key={member.id}
+              member={member}
+              isActive={idx === activeIndex}
+              isPopoutOpen={hoveredId === member.id}
+              onHoverStart={() => setHoveredId(member.id)}
+              onHoverEnd={() =>
+                setHoveredId((prev) => (prev === member.id ? null : prev))
+              }
+              onSelect={() => setActiveIndex(idx)}
+              reducedMotion
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="relative overflow-hidden py-10 sm:py-14">
+          {/* Subtle rotating circular text backdrop inspired by editorial horizontal carousels */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden opacity-20"
+          >
+            <motion.svg
+              viewBox="0 0 360 360"
+              className="h-[360px] w-[360px] sm:h-[430px] sm:w-[430px] text-text-secondary"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 36, repeat: Infinity, ease: "linear" }}
+            >
+              <defs>
+                <path
+                  id="cyber-nexus-carousel-ring"
+                  d="M 180, 180 m -148, 0 a 148,148 0 1,1 296,0 a 148,148 0 1,1 -296,0"
+                />
+              </defs>
+              <text
+                fill="currentColor"
+                fontSize="11.5"
+                letterSpacing="4.2"
+                className="font-mono uppercase"
+              >
+                <textPath href="#cyber-nexus-carousel-ring" startOffset="0%">
+                  CYBER NEXUS • WOXSEN UNIVERSITY • TEAM DIRECTORY •
+                </textPath>
+              </text>
+            </motion.svg>
+          </div>
+
+          <motion.div
+            drag={count > 1 ? "x" : false}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.18}
+            onDragEnd={handleDragEnd}
+            className="relative mx-auto flex min-h-[450px] sm:min-h-[490px] max-w-5xl items-center justify-center touch-pan-y"
+          >
+            {members.map((member, idx) => {
+              const offset = getRelativeOffset(idx);
+              const absOffset = Math.abs(offset);
+              const isVisible = absOffset <= 2;
+              const isActive = offset === 0;
+              const isPopoutOpen = hoveredId === member.id;
+
+              if (!isVisible) return null;
+
+              return (
+                <motion.div
+                  key={member.id}
+                  initial={false}
+                  animate={{
+                    x: offset * 280,
+                    scale: isActive ? 1 : absOffset === 1 ? 0.84 : 0.7,
+                    opacity: isActive ? 1 : absOffset === 1 ? 0.62 : 0.28,
+                    zIndex: isPopoutOpen ? 30 : 15 - absOffset,
+                  }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 240,
+                    damping: 28,
+                    mass: 0.9,
+                  }}
+                  onClick={() => setActiveIndex(idx)}
+                  className={cn(
+                    "absolute w-[280px] sm:w-[320px] select-none",
+                    isActive ? "cursor-default" : "cursor-pointer"
+                  )}
+                >
+                  <CarouselPortraitCard
+                    member={member}
+                    isActive={isActive}
+                    isPopoutOpen={isPopoutOpen}
+                    onHoverStart={() => setHoveredId(member.id)}
+                    onHoverEnd={() =>
+                      setHoveredId((prev) => (prev === member.id ? null : prev))
+                    }
+                    onSelect={() => setActiveIndex(idx)}
+                  />
+                </motion.div>
+              );
+            })}
+          </motion.div>
+
+          {count > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous team member"
+                className="absolute left-2 sm:left-4 top-1/2 z-30 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-emphasis bg-bg-secondary/90 text-text-primary shadow-lg backdrop-blur-sm transition-colors hover:border-accent-ink hover:bg-bg-elevated cursor-pointer"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next team member"
+                className="absolute right-2 sm:right-4 top-1/2 z-30 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-emphasis bg-bg-secondary/90 text-text-primary shadow-lg backdrop-blur-sm transition-colors hover:border-accent-ink hover:bg-bg-elevated cursor-pointer"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
+      {count > 1 && (
+        <div className="mt-2 flex items-center justify-center">
+          <div
+            className="flex items-center gap-1.5"
+            role="tablist"
+            aria-label="Select team member"
+          >
+            {members.map((member, idx) => (
+              <button
+                key={member.id}
+                type="button"
+                role="tab"
+                aria-selected={idx === activeIndex}
+                aria-label={`View ${member.name}`}
+                onClick={() => setActiveIndex(idx)}
+                className={cn(
+                  "h-1.5 rounded-full transition-all cursor-pointer",
+                  idx === activeIndex
+                    ? "w-4 bg-accent-primary"
+                    : "w-1.5 bg-border-emphasis hover:bg-text-secondary"
+                )}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface CarouselPortraitCardProps {
+  member: TeamMember;
+  isActive: boolean;
+  isPopoutOpen: boolean;
+  onHoverStart: () => void;
+  onHoverEnd: () => void;
+  onSelect: () => void;
+  reducedMotion?: boolean;
+}
+
+function CarouselPortraitCard({
+  member,
+  isActive,
+  isPopoutOpen,
+  onHoverStart,
+  onHoverEnd,
+  onSelect,
+  reducedMotion = false,
+}: CarouselPortraitCardProps) {
+  return (
+    <article
+      onMouseEnter={onHoverStart}
+      onMouseLeave={onHoverEnd}
+      onFocus={onHoverStart}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          onHoverEnd();
+        }
+      }}
+      className={cn(
+        "group relative overflow-visible rounded-2xl border bg-bg-secondary shadow-lg transition-colors",
+        isActive ? "border-accent-ink/80" : "border-border-emphasis"
+      )}
+    >
+      {/* Portrait Image Surface */}
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-bg-elevated">
+        {member.photoUrl ? (
+          <Image
+            src={member.photoUrl}
+            alt={`${member.name}, ${member.designation}`}
+            fill
+            sizes="(max-width: 640px) 280px, 320px"
+            className={cn(
+              "object-cover transition-transform duration-500 ease-out",
+              !reducedMotion && "group-hover:scale-105"
+            )}
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-text-secondary">
+            <User className="h-14 w-14 opacity-50" aria-hidden="true" />
+          </div>
+        )}
+
+        {/* Bottom gradient + concise identity bar */}
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-5 pt-14">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-accent-primary">
+            {member.designation}
+          </p>
+          <h3 className="mt-0.5 text-xl font-bold text-[#F5F5F5]">
+            {member.name}
+          </h3>
+          <p className="mt-0.5 text-xs text-[#D4D4D4]">{member.department}</p>
+        </div>
+
+        {/* Interactive toggle button for touch / keyboard accessibility */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect();
+            if (isPopoutOpen) {
+              onHoverEnd();
+            } else {
+              onHoverStart();
+            }
+          }}
+          aria-expanded={isPopoutOpen}
+          aria-label={`Inspect role and bio for ${member.name}`}
+          className="absolute right-3 top-3 rounded-full border border-white/20 bg-black/60 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#F5F5F5] backdrop-blur-sm transition-colors hover:border-accent-primary hover:text-accent-primary cursor-pointer"
+        >
+          {isPopoutOpen ? "Close" : "Info"}
+        </button>
+      </div>
+
+      {/* Hover / Focus Popout Window */}
+      <AnimatePresence>
+        {isPopoutOpen && (
+          <motion.div
+            role="dialog"
+            aria-label={`${member.name} — ${member.designation}`}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="absolute inset-x-3 bottom-3 z-30 rounded-xl border border-accent-ink/70 bg-bg-elevated/95 p-4 shadow-2xl backdrop-blur-md"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+                  {member.designation}
+                </p>
+                <h4 className="mt-0.5 text-base font-bold text-text-primary">
+                  {member.name}
+                </h4>
+                <p className="text-xs text-text-secondary">{member.department}</p>
+              </div>
+              {(member.linkedinUrl || member.githubUrl) && (
+                <div className="flex items-center gap-1.5">
+                  {member.linkedinUrl && (
+                    <a
+                      href={member.linkedinUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${member.name} on LinkedIn`}
+                      className="inline-flex items-center gap-0.5 rounded-md border border-border-emphasis bg-bg-secondary px-2 py-1 font-mono text-[10px] uppercase text-text-secondary transition-colors hover:border-accent-ink hover:text-text-primary"
+                    >
+                      IN
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  )}
+                  {member.githubUrl && (
+                    <a
+                      href={member.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${member.name} on GitHub`}
+                      className="inline-flex items-center gap-0.5 rounded-md border border-border-emphasis bg-bg-secondary px-2 py-1 font-mono text-[10px] uppercase text-text-secondary transition-colors hover:border-accent-ink hover:text-text-primary"
+                    >
+                      GH
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <p className="mt-2.5 text-xs leading-relaxed text-text-secondary line-clamp-4">
+              {member.bio}
+            </p>
+
+            {member.interests.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {member.interests.slice(0, 3).map((interest) => (
+                  <Badge key={interest} variant="outline" className="text-[10px]">
+                    {interest}
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </article>
+  );
+}
