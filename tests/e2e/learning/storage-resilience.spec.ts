@@ -1,4 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { authoredLearningPaths } from "../../../src/content/learning-modules";
+
+const totalAuthoredLessons = authoredLearningPaths.reduce(
+  (sum, path) => sum + path.lessons.length,
+  0
+);
 
 test.describe("Reliability — Storage resilience & edge cases", () => {
   test("survives malformed JSON in one path without losing valid progress in another", async ({
@@ -24,7 +30,7 @@ test.describe("Reliability — Storage resilience & edge cases", () => {
 
     await page.goto("/learn");
     // Valid python-basics progress (1 lesson) is preserved despite linux-system-basics corruption
-    await expect(page.getByText("1/107").first()).toBeVisible();
+    await expect(page.getByText(`1/${totalAuthoredLessons}`).first()).toBeVisible();
 
     await page.goto("/learn/linux-system-basics/what-is-linux");
     await expect(

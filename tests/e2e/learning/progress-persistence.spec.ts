@@ -1,4 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { authoredLearningPaths } from "../../../src/content/learning-modules";
+
+const totalAuthoredLessons = authoredLearningPaths.reduce(
+  (sum, path) => sum + path.lessons.length,
+  0
+);
 
 test.describe("Workflow D — Progress tracking & persistence", () => {
   test("counts authored lessons accurately, caps at 100%, and updates Continue Learning", async ({
@@ -13,9 +19,9 @@ test.describe("Workflow D — Progress tracking & persistence", () => {
 
     await page.goto("/learn");
 
-    // 2 unique lessons out of 107 authored lessons = 2%
-    await expect(page.getByText("2/107").first()).toBeVisible();
-    await expect(page.getByText("2%").first()).toBeVisible();
+    const expectedPct = Math.round((2 / totalAuthoredLessons) * 100);
+    await expect(page.getByText(`2/${totalAuthoredLessons}`).first()).toBeVisible();
+    await expect(page.getByText(`${expectedPct}%`).first()).toBeVisible();
 
     // Continue learning points to the 3rd lesson (linux-filesystem)
     const continueLink = page.getByRole("link", { name: /Resume lesson/i });
@@ -26,6 +32,6 @@ test.describe("Workflow D — Progress tracking & persistence", () => {
 
     // Refresh preserves progress
     await page.reload();
-    await expect(page.getByText("2/107").first()).toBeVisible();
+    await expect(page.getByText(`2/${totalAuthoredLessons}`).first()).toBeVisible();
   });
 });

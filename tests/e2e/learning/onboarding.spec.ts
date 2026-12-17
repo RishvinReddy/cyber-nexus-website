@@ -24,7 +24,7 @@ test.describe("Workflow A — First-time visitor onboarding", () => {
     await expect(startLink).toBeVisible();
     await expect(startLink).toHaveAttribute(
       "href",
-      "/learn/linux-system-basics/what-is-linux"
+      "/learn/your-first-ctf/what-is-a-ctf"
     );
 
     // Available paths are visible and open without authentication
@@ -33,9 +33,9 @@ test.describe("Workflow A — First-time visitor onboarding", () => {
     ).toBeVisible();
 
     await startLink.click();
-    await expect(page).toHaveURL(/\/learn\/linux-system-basics\/what-is-linux/);
+    await expect(page).toHaveURL(/\/learn\/your-first-ctf\/what-is-a-ctf/);
     await expect(
-      page.getByRole("heading", { level: 1, name: "What Is Linux?" })
+      page.getByRole("heading", { level: 1, name: "What Is a CTF?" })
     ).toBeVisible();
 
     expect(errors).toEqual([]);
