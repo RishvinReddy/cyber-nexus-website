@@ -25,6 +25,11 @@
 
   --border-subtle: #DCD7E5;
   --border-emphasis: #8C849E;
+
+  --font-editorial: Georgia, "Times New Roman", serif;
+  --font-body: "Times New Roman", Times, serif;
+  --font-technical: var(--font-jetbrains), monospace;
+  --font-code: "Courier New", Courier, monospace;
 }
 
 .dark {
@@ -64,9 +69,10 @@
   --color-border-subtle: var(--border-subtle);
   --color-border-emphasis: var(--border-emphasis);
 
-  --font-heading: Georgia, serif;
-  --font-sans: "Times New Roman", serif;
-  --font-mono: "Courier New", monospace;
+  --font-heading: var(--font-editorial);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-technical);
+  --font-code: var(--font-code);
 }
 
 @layer base {
@@ -84,22 +90,33 @@
   body {
     background-color: var(--bg-primary);
     color: var(--text-primary);
-    font-family: "Times New Roman", serif;
+    font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: background-color 180ms ease, color 180ms ease;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: Georgia, serif;
+    font-family: var(--font-editorial);
+    font-weight: 700;
     letter-spacing: -0.02em;
+  }
+
+  h1 {
+    letter-spacing: -0.035em;
+  }
+
+  .eyebrow,
+  .metadata,
+  .badge {
+    font-family: var(--font-technical);
   }
 
   .code,
   .tech-stack,
   code,
   pre {
-    font-family: "Courier New", monospace;
+    font-family: var(--font-code);
   }
 
   :focus-visible {

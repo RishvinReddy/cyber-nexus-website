@@ -33,6 +33,16 @@ export function getTeamMembers() {
   return teamMembers;
 }
 
+export function getPublishedTeamMembers() {
+  return teamMembers.filter((member) => member.isPublished !== false);
+}
+
+export function getTeamMemberBySlug(slug: string) {
+  return teamMembers.find(
+    (member) => member.slug === slug && member.isPublished !== false
+  );
+}
+
 export function getAchievements() {
   return achievements;
 }

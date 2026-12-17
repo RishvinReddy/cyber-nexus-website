@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
+import { JetBrains_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { siteConfig } from "@/content/site";
 import "@/styles/globals.css";
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -35,7 +42,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={jetbrainsMono.variable}
+    >
       <body className="min-h-screen bg-bg-primary text-text-primary antialiased selection:bg-accent-primary selection:text-accent-on-primary">
         <Providers>{children}</Providers>
       </body>

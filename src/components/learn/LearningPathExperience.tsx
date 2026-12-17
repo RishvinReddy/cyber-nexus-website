@@ -45,9 +45,13 @@ function readSlugList(storageKey: string, validSlugs: Set<string>): string[] {
       return EMPTY_SLUGS;
     }
 
-    const filtered = parsed.filter(
-      (value): value is string =>
-        typeof value === "string" && validSlugs.has(value)
+    const filtered = Array.from(
+      new Set(
+        parsed.filter(
+          (value): value is string =>
+            typeof value === "string" && validSlugs.has(value)
+        )
+      )
     );
     rawCache.set(storageKey, { raw, parsed: filtered });
     return filtered;
@@ -75,7 +79,7 @@ function readNote(storageKey: string): string {
   }
 }
 
-function writeNote(storageKey: string, value: string): void {
+function writeNote(storageKey: string, value: string): boolean {
   try {
     if (value.trim().length === 0) {
       window.localStorage.removeItem(storageKey);
@@ -83,8 +87,9 @@ function writeNote(storageKey: string, value: string): void {
       window.localStorage.setItem(storageKey, value);
     }
     window.dispatchEvent(new Event(PROGRESS_EVENT));
+    return true;
   } catch {
-    // Ignore storage errors silently
+    return false;
   }
 }
 
@@ -168,7 +173,7 @@ export function LearningPathExperience({ path, lesson, lessonIndex }: Props) {
 
   function completeLesson() {
     if (!quizPassed || isCompleted) return;
-    const updated = [...completedLessons, lesson.slug];
+    const updated = Array.from(new Set([...completedLessons, lesson.slug]));
     setStorageWarning(!writeSlugList(progressKey, updated));
   }
 
@@ -214,7 +219,10 @@ export function LearningPathExperience({ path, lesson, lessonIndex }: Props) {
           />
         </div>
         <p className="mt-3 text-[11px] leading-5 text-text-secondary">
-          Progress, bookmarks, and notes are saved locally in this browser.
+          Your learning progress, bookmarks and notes are saved locally in this
+          browser. No account is required. Your data is not synchronised across
+          browsers or devices. Clearing browser data may remove your saved
+          learning activity.
         </p>
       </div>
 
@@ -396,6 +404,16 @@ export function LearningPathExperience({ path, lesson, lessonIndex }: Props) {
           </div>
         </div>
 
+        {storageWarning && !notesOpen && (
+          <p
+            role="status"
+            className="mb-6 rounded-xl border border-amber-600/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-700 dark:text-amber-400"
+          >
+            Browser storage is unavailable. Changes are visible for this session
+            but could not be saved.
+          </p>
+        )}
+
         {notesOpen && (
           <div className="mb-8 rounded-2xl border border-border-emphasis bg-bg-secondary p-5">
             <label
@@ -408,10 +426,22 @@ export function LearningPathExperience({ path, lesson, lessonIndex }: Props) {
               id={`notes-${lesson.slug}`}
               rows={3}
               value={savedNote}
-              onChange={(e) => writeNote(noteKey, e.target.value)}
+              onChange={(e) => {
+                const ok = writeNote(noteKey, e.target.value);
+                setStorageWarning(!ok);
+              }}
               placeholder="Write commands, key takeaways, or reminders for this lesson..."
               className="mt-3 w-full rounded-xl border border-border-subtle bg-bg-elevated p-3 text-sm text-text-primary outline-none transition-colors placeholder:text-text-secondary/60 focus:border-accent-ink"
             />
+            {storageWarning && (
+              <p
+                role="status"
+                className="mt-2 text-xs text-amber-700 dark:text-amber-400"
+              >
+                Unable to save to browser storage. Check storage permissions or
+                private browsing settings.
+              </p>
+            )}
           </div>
         )}
 
@@ -419,9 +449,9 @@ export function LearningPathExperience({ path, lesson, lessonIndex }: Props) {
           <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-accent-ink">
             {path.title.toUpperCase()}
           </p>
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl lg:text-5xl">
+          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl lg:text-5xl">
             {lesson.title}
-          </h1>
+          </h2>
           <p className="mt-5 max-w-3xl text-base leading-8 text-text-secondary">
             {lesson.summary}
           </p>

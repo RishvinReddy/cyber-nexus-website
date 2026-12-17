@@ -1,99 +1,231 @@
 import * as THREE from "three";
 
-export interface GlobeHub {
+export type EcosystemDomain = "cybersecurity" | "iot" | "blockchain";
+export type EcosystemFilter = "all" | EcosystemDomain;
+
+export interface EcosystemNode {
   id: string;
   label: string;
+  conceptLabel: string;
   lat: number;
   lon: number;
-  critical?: boolean;
+  domain: EcosystemDomain;
+  isGateway?: boolean;
 }
 
-export interface GlobeArc {
+export interface EcosystemArc {
   id: string;
-  from: GlobeHub;
-  to: GlobeHub;
-  critical?: boolean;
+  from: { lat: number; lon: number };
+  to: { lat: number; lon: number };
+  domain: EcosystemDomain;
   speed: number;
   phase: number;
 }
 
 export const GLOBE_RADIUS = 1.05;
 
-export const GLOBE_HUBS: readonly GlobeHub[] = [
-  { id: "hyd", label: "HYD", lat: 17.38, lon: 78.48, critical: true },
-  { id: "bom", label: "BOM", lat: 19.07, lon: 72.88 },
-  { id: "blr", label: "BLR", lat: 12.97, lon: 77.59 },
-  { id: "lon", label: "LON", lat: 51.51, lon: -0.13 },
-  { id: "nyc", label: "NYC", lat: 40.71, lon: -74.01, critical: true },
-  { id: "sfo", label: "SFO", lat: 37.77, lon: -122.42, critical: true },
-  { id: "ord", label: "ORD", lat: 41.88, lon: -87.63 },
-  { id: "mia", label: "MIA", lat: 25.76, lon: -80.19 },
-  { id: "mex", label: "MEX", lat: 19.43, lon: -99.13 },
-  { id: "tyo", label: "TYO", lat: 35.68, lon: 139.69 },
-  { id: "sgp", label: "SGP", lat: 1.35, lon: 103.82, critical: true },
-  { id: "hkg", label: "HKG", lat: 22.32, lon: 114.17 },
-  { id: "fra", label: "FRA", lat: 50.11, lon: 8.68 },
-  { id: "cdg", label: "CDG", lat: 48.86, lon: 2.35 },
-  { id: "arn", label: "ARN", lat: 59.33, lon: 18.07 },
-  { id: "syd", label: "SYD", lat: -33.87, lon: 151.21 },
-  { id: "gru", label: "GRU", lat: -23.55, lon: -46.63 },
-  { id: "scl", label: "SCL", lat: -33.45, lon: -70.67 },
-  { id: "bog", label: "BOG", lat: 4.71, lon: -74.07 },
-  { id: "cpt", label: "CPT", lat: -33.92, lon: 18.42, critical: true },
-  { id: "nbo", label: "NBO", lat: -1.29, lon: 36.82 },
-  { id: "cai", label: "CAI", lat: 30.04, lon: 31.24 },
-  { id: "dxb", label: "DXB", lat: 25.2, lon: 55.27 },
-  { id: "yyz", label: "YYZ", lat: 43.65, lon: -79.38 },
-  { id: "icn", label: "ICN", lat: 37.57, lon: 126.98 },
-  { id: "zrh", label: "ZRH", lat: 47.37, lon: 8.54, critical: true },
+export const WOXSEN_ANCHOR = {
+  id: "woxsen-anchor",
+  label: "Woxsen University",
+  conceptLabel: "Primary Campus Anchor · 17.65° N, 77.80° E",
+  lat: 17.6468,
+  lon: 77.7993,
+} as const;
+
+export const ECOSYSTEM_META: Record<
+  EcosystemFilter,
+  { title: string; subtitle: string; color: string; dotClass: string }
+> = {
+  all: {
+    title: "Woxsen University · Digital Ecosystem",
+    subtitle:
+      "Cybersecurity protects · IoT connects · Blockchain establishes trust.",
+    color: "#D4FF45",
+    dotClass: "bg-[#D4FF45]",
+  },
+  cybersecurity: {
+    title: "Cybersecurity / Digital Defence",
+    subtitle:
+      "Protects digital systems, devices and communications from security threats.",
+    color: "#B7F000",
+    dotClass: "bg-[#B7F000]",
+  },
+  iot: {
+    title: "IoT / Connected Infrastructure",
+    subtitle:
+      "Connects physical devices and sensors so they can communicate and exchange information.",
+    color: "#38BDF8",
+    dotClass: "bg-[#38BDF8]",
+  },
+  blockchain: {
+    title: "Blockchain / Distributed Ledger",
+    subtitle:
+      "Links verified records across a distributed ledger, helping protect information integrity.",
+    color: "#A78BFA",
+    dotClass: "bg-[#A78BFA]",
+  },
+};
+
+export const CYBERSECURITY_NODES: readonly EcosystemNode[] = [
+  {
+    id: "cyber-perimeter",
+    label: "Defensive Perimeter",
+    conceptLabel: "CYBERSECURITY · Zero-Trust Boundary",
+    lat: 28.61,
+    lon: 77.21,
+    domain: "cybersecurity",
+  },
+  {
+    id: "cyber-crypto",
+    label: "Cryptographic Key Exchange",
+    conceptLabel: "CYBERSECURITY · Encrypted Pathways",
+    lat: 19.07,
+    lon: 72.88,
+    domain: "cybersecurity",
+  },
+  {
+    id: "cyber-defense",
+    label: "Network Defence",
+    conceptLabel: "CYBERSECURITY · Packet Inspection",
+    lat: 51.51,
+    lon: -0.13,
+    domain: "cybersecurity",
+  },
+  {
+    id: "cyber-resilience",
+    label: "System Hardening",
+    conceptLabel: "CYBERSECURITY · Integrity Verification",
+    lat: 1.35,
+    lon: 103.82,
+    domain: "cybersecurity",
+  },
 ];
 
-const HUB_BY_ID = new Map(GLOBE_HUBS.map((h) => [h.id, h]));
+export const IOT_NODES: readonly EcosystemNode[] = [
+  {
+    id: "iot-gateway-south",
+    label: "Edge Gateway",
+    conceptLabel: "IoT · Multi-Sensor Aggregation",
+    lat: 12.97,
+    lon: 77.59,
+    domain: "iot",
+    isGateway: true,
+  },
+  {
+    id: "iot-sensor-west",
+    label: "Wireless Sensor Node",
+    conceptLabel: "IoT · Telemetry & MQTT Relay",
+    lat: 25.2,
+    lon: 55.27,
+    domain: "iot",
+  },
+  {
+    id: "iot-sensor-africa",
+    label: "Connected Field Node",
+    conceptLabel: "IoT · Low-Power Edge Device",
+    lat: -1.29,
+    lon: 36.82,
+    domain: "iot",
+  },
+  {
+    id: "iot-gateway-east",
+    label: "Hardware & Robotics",
+    conceptLabel: "IoT · Embedded Controller Mesh",
+    lat: 35.68,
+    lon: 139.69,
+    domain: "iot",
+    isGateway: true,
+  },
+  {
+    id: "iot-sensor-oceania",
+    label: "Environmental Sensor",
+    conceptLabel: "IoT · Wireless Signal Propagation",
+    lat: -33.87,
+    lon: 151.21,
+    domain: "iot",
+  },
+];
 
-function hub(id: string): GlobeHub {
-  const found = HUB_BY_ID.get(id);
+export const BLOCKCHAIN_NODES: readonly EcosystemNode[] = [
+  {
+    id: "bc-block-1",
+    label: "Genesis Ledger Block",
+    conceptLabel: "BLOCKCHAIN · Immutable State",
+    lat: 23.81,
+    lon: 90.41,
+    domain: "blockchain",
+  },
+  {
+    id: "bc-block-2",
+    label: "Validation Node",
+    conceptLabel: "BLOCKCHAIN · Distributed Consensus",
+    lat: 13.75,
+    lon: 100.5,
+    domain: "blockchain",
+  },
+  {
+    id: "bc-block-3",
+    label: "Smart Contract Node",
+    conceptLabel: "BLOCKCHAIN · Cryptographic Verification",
+    lat: 47.37,
+    lon: 8.54,
+    domain: "blockchain",
+  },
+  {
+    id: "bc-block-4",
+    label: "Hash-Linked Block",
+    conceptLabel: "BLOCKCHAIN · Tamper-Evident Chain",
+    lat: 30.04,
+    lon: 31.24,
+    domain: "blockchain",
+  },
+  {
+    id: "bc-block-5",
+    label: "Distributed Replica",
+    conceptLabel: "BLOCKCHAIN · Decentralized Ledger",
+    lat: 40.71,
+    lon: -74.01,
+    domain: "blockchain",
+  },
+];
+
+const ALL_NODES = [
+  ...CYBERSECURITY_NODES,
+  ...IOT_NODES,
+  ...BLOCKCHAIN_NODES,
+];
+const NODE_BY_ID = new Map(ALL_NODES.map((n) => [n.id, n]));
+
+function nodeRef(id: string): EcosystemNode {
+  const found = NODE_BY_ID.get(id);
   if (!found) {
-    throw new Error(`Unknown globe hub: ${id}`);
+    throw new Error(`Unknown ecosystem node: ${id}`);
   }
   return found;
 }
 
-export const GLOBE_ARCS: readonly GlobeArc[] = [
-  // Critical priority routes (crimson)
-  { id: "hyd-nyc", from: hub("hyd"), to: hub("nyc"), critical: true, speed: 0.42, phase: 0.12 },
-  { id: "nyc-zrh", from: hub("nyc"), to: hub("zrh"), critical: true, speed: 0.39, phase: 0.58 },
-  { id: "zrh-hyd", from: hub("zrh"), to: hub("hyd"), critical: true, speed: 0.44, phase: 0.25 },
-  { id: "sfo-sgp", from: hub("sfo"), to: hub("sgp"), critical: true, speed: 0.36, phase: 0.41 },
-  { id: "cpt-lon", from: hub("cpt"), to: hub("lon"), critical: true, speed: 0.38, phase: 0.72 },
-  { id: "sgp-tyo", from: hub("sgp"), to: hub("tyo"), critical: true, speed: 0.41, phase: 0.05 },
+export const CYBERSECURITY_ARCS: readonly EcosystemArc[] = [
+  { id: "cs-1", from: WOXSEN_ANCHOR, to: nodeRef("cyber-perimeter"), domain: "cybersecurity", speed: 0.22, phase: 0.05 },
+  { id: "cs-2", from: WOXSEN_ANCHOR, to: nodeRef("cyber-crypto"), domain: "cybersecurity", speed: 0.24, phase: 0.35 },
+  { id: "cs-3", from: nodeRef("cyber-perimeter"), to: nodeRef("cyber-defense"), domain: "cybersecurity", speed: 0.18, phase: 0.62 },
+  { id: "cs-4", from: WOXSEN_ANCHOR, to: nodeRef("cyber-resilience"), domain: "cybersecurity", speed: 0.2, phase: 0.19 },
+];
 
-  // Global communications mesh (Electric Lime)
-  { id: "hyd-lon", from: hub("hyd"), to: hub("lon"), speed: 0.28, phase: 0.0 },
-  { id: "hyd-sgp", from: hub("hyd"), to: hub("sgp"), speed: 0.34, phase: 0.35 },
-  { id: "hyd-dxb", from: hub("hyd"), to: hub("dxb"), speed: 0.36, phase: 0.62 },
-  { id: "bom-fra", from: hub("bom"), to: hub("fra"), speed: 0.29, phase: 0.18 },
-  { id: "blr-syd", from: hub("blr"), to: hub("syd"), speed: 0.26, phase: 0.44 },
-  { id: "lon-nyc", from: hub("lon"), to: hub("nyc"), speed: 0.31, phase: 0.55 },
-  { id: "cdg-yyz", from: hub("cdg"), to: hub("yyz"), speed: 0.3, phase: 0.21 },
-  { id: "arn-ord", from: hub("arn"), to: hub("ord"), speed: 0.27, phase: 0.83 },
-  { id: "fra-tyo", from: hub("fra"), to: hub("tyo"), speed: 0.24, phase: 0.2 },
-  { id: "sgp-syd", from: hub("sgp"), to: hub("syd"), speed: 0.3, phase: 0.45 },
-  { id: "hkg-sfo", from: hub("hkg"), to: hub("sfo"), speed: 0.25, phase: 0.67 },
-  { id: "icn-sfo", from: hub("icn"), to: hub("sfo"), speed: 0.27, phase: 0.11 },
-  { id: "icn-syd", from: hub("icn"), to: hub("syd"), speed: 0.26, phase: 0.4 },
-  { id: "tyo-nyc", from: hub("tyo"), to: hub("nyc"), speed: 0.22, phase: 0.77 },
-  { id: "dxb-fra", from: hub("dxb"), to: hub("fra"), speed: 0.32, phase: 0.8 },
-  { id: "dxb-nbo", from: hub("dxb"), to: hub("nbo"), speed: 0.35, phase: 0.31 },
-  { id: "cai-cdg", from: hub("cai"), to: hub("cdg"), speed: 0.33, phase: 0.52 },
-  { id: "nbo-cpt", from: hub("nbo"), to: hub("cpt"), speed: 0.34, phase: 0.08 },
-  { id: "cpt-gru", from: hub("cpt"), to: hub("gru"), speed: 0.29, phase: 0.64 },
-  { id: "nyc-gru", from: hub("nyc"), to: hub("gru"), speed: 0.27, phase: 0.1 },
-  { id: "mia-bog", from: hub("mia"), to: hub("bog"), speed: 0.37, phase: 0.49 },
-  { id: "bog-scl", from: hub("bog"), to: hub("scl"), speed: 0.33, phase: 0.23 },
-  { id: "scl-syd", from: hub("scl"), to: hub("syd"), speed: 0.21, phase: 0.87 },
-  { id: "mex-sfo", from: hub("mex"), to: hub("sfo"), speed: 0.36, phase: 0.15 },
-  { id: "ord-sfo", from: hub("ord"), to: hub("sfo"), speed: 0.38, phase: 0.71 },
-  { id: "yyz-lon", from: hub("yyz"), to: hub("lon"), speed: 0.29, phase: 0.9 },
+export const IOT_ARCS: readonly EcosystemArc[] = [
+  { id: "iot-1", from: WOXSEN_ANCHOR, to: nodeRef("iot-gateway-south"), domain: "iot", speed: 0.25, phase: 0.12 },
+  { id: "iot-2", from: nodeRef("iot-gateway-south"), to: nodeRef("iot-sensor-west"), domain: "iot", speed: 0.21, phase: 0.44 },
+  { id: "iot-3", from: nodeRef("iot-sensor-west"), to: nodeRef("iot-sensor-africa"), domain: "iot", speed: 0.19, phase: 0.71 },
+  { id: "iot-4", from: nodeRef("iot-gateway-south"), to: nodeRef("iot-gateway-east"), domain: "iot", speed: 0.18, phase: 0.27 },
+  { id: "iot-5", from: nodeRef("iot-gateway-east"), to: nodeRef("iot-sensor-oceania"), domain: "iot", speed: 0.17, phase: 0.56 },
+];
+
+export const BLOCKCHAIN_ARCS: readonly EcosystemArc[] = [
+  { id: "bc-1", from: WOXSEN_ANCHOR, to: nodeRef("bc-block-1"), domain: "blockchain", speed: 0.2, phase: 0.08 },
+  { id: "bc-2", from: nodeRef("bc-block-1"), to: nodeRef("bc-block-2"), domain: "blockchain", speed: 0.22, phase: 0.28 },
+  { id: "bc-3", from: nodeRef("bc-block-2"), to: nodeRef("bc-block-3"), domain: "blockchain", speed: 0.17, phase: 0.48 },
+  { id: "bc-4", from: nodeRef("bc-block-3"), to: nodeRef("bc-block-4"), domain: "blockchain", speed: 0.2, phase: 0.68 },
+  { id: "bc-5", from: nodeRef("bc-block-4"), to: WOXSEN_ANCHOR, domain: "blockchain", speed: 0.19, phase: 0.88 },
+  { id: "bc-6", from: nodeRef("bc-block-3"), to: nodeRef("bc-block-5"), domain: "blockchain", speed: 0.16, phase: 0.15 },
 ];
 
 /**
@@ -118,16 +250,17 @@ export function latLonToVector3(
  * Builds an elevated QuadraticBezierCurve3 between two surface points.
  */
 export function createArcCurve(
-  from: GlobeHub,
-  to: GlobeHub,
-  radius: number = GLOBE_RADIUS
+  from: { lat: number; lon: number },
+  to: { lat: number; lon: number },
+  radius: number = GLOBE_RADIUS,
+  altitudeFactor: number = 0.23
 ): THREE.QuadraticBezierCurve3 {
   const start = latLonToVector3(from.lat, from.lon, radius);
   const end = latLonToVector3(to.lat, to.lon, radius);
   const distance = start.distanceTo(end);
 
   const mid = start.clone().add(end).multiplyScalar(0.5);
-  const elevation = radius + Math.min(0.42, Math.max(0.12, distance * 0.26));
+  const elevation = radius + Math.min(0.38, Math.max(0.1, distance * altitudeFactor));
   mid.normalize().multiplyScalar(elevation);
 
   return new THREE.QuadraticBezierCurve3(start, mid, end);

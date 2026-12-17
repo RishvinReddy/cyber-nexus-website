@@ -33,9 +33,7 @@ type TeamGroupId = (typeof TEAM_GROUPS)[number]["id"];
 
 export function TeamSection() {
   const allMembers = getTeamMembers();
-  const [activeGroup, setActiveGroup] = React.useState<TeamGroupId>(
-    "executive-leadership"
-  );
+  const [activeGroup, setActiveGroup] = React.useState<TeamGroupId>("all");
 
   const selectedConfig =
     TEAM_GROUPS.find((g) => g.id === activeGroup) ?? TEAM_GROUPS[0];

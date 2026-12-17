@@ -49,17 +49,71 @@ export const EventSchema = z.object({
   agenda: z.array(z.string().min(1)).optional(),
 });
 
+const SafeHttpUrlSchema = z
+  .string()
+  .url()
+  .refine(
+    (val) => val.startsWith("https://") || val.startsWith("http://"),
+    "URL must use http:// or https://"
+  );
+
+export const TeamProjectSchema = z.object({
+  name: z.string().min(1),
+  description: z.string().min(1),
+  contribution: z.string().min(1).optional(),
+  technologies: z.array(z.string().min(1)).optional(),
+  repositoryUrl: SafeHttpUrlSchema.optional(),
+  liveUrl: SafeHttpUrlSchema.optional(),
+});
+
+export const TeamCertificationSchema = z.object({
+  name: z.string().min(1),
+  issuer: z.string().min(1),
+  credentialUrl: SafeHttpUrlSchema.optional(),
+});
+
+export const TeamExperienceSchema = z.object({
+  role: z.string().min(1),
+  organization: z.string().min(1),
+  period: z.string().min(1).optional(),
+  summary: z.string().min(1).optional(),
+});
+
+export const TeamSocialLinksSchema = z.object({
+  linkedin: SafeHttpUrlSchema.optional(),
+  github: SafeHttpUrlSchema.optional(),
+  portfolio: SafeHttpUrlSchema.optional(),
+  instagram: SafeHttpUrlSchema.optional(),
+  x: SafeHttpUrlSchema.optional(),
+  medium: SafeHttpUrlSchema.optional(),
+  researchgate: SafeHttpUrlSchema.optional(),
+  orcid: SafeHttpUrlSchema.optional(),
+  email: z.string().email().optional(),
+});
+
 export const TeamMemberSchema = z.object({
   id: z.string().min(1),
+  slug: z.string().min(1),
   name: z.string().min(1),
   designation: z.string().min(1),
   department: z.string().min(1),
   tier: z.enum(["core", "team"]),
   bio: z.string().min(1),
   interests: z.array(z.string().min(1)).min(1),
+  isPublished: z.boolean().default(true),
   photoUrl: z.string().min(1).optional(),
-  linkedinUrl: z.string().url().optional(),
-  githubUrl: z.string().url().optional(),
+  academicProgram: z.string().min(1).optional(),
+  academicYear: z.string().min(1).optional(),
+  about: z.string().min(1).optional(),
+  responsibilities: z.array(z.string().min(1)).optional(),
+  skills: z.array(z.string().min(1)).optional(),
+  projects: z.array(TeamProjectSchema).optional(),
+  certifications: z.array(TeamCertificationSchema).optional(),
+  achievements: z.array(z.string().min(1)).optional(),
+  experience: z.array(TeamExperienceSchema).optional(),
+  socialLinks: TeamSocialLinksSchema.optional(),
+  linkedinUrl: SafeHttpUrlSchema.optional(),
+  githubUrl: SafeHttpUrlSchema.optional(),
 });
 
 export const AchievementSchema = z.object({

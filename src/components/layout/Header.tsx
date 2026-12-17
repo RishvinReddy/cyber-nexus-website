@@ -78,7 +78,7 @@ export function Header() {
         >
           <div
             className={cn(
-              "mx-auto flex items-center justify-between transition-[height,padding] duration-300 md:grid md:grid-cols-[1fr_auto_1fr]",
+              "mx-auto flex items-center justify-between transition-[height,padding] duration-300 lg:grid lg:grid-cols-[1fr_auto_1fr]",
               isCompact
                 ? "h-14 px-4 sm:px-6"
                 : "h-16 px-5 sm:h-[72px] sm:px-7"
@@ -126,8 +126,8 @@ export function Header() {
             <nav
               aria-label="Primary navigation"
               className={cn(
-                "hidden items-center justify-self-center transition-[gap] duration-300 md:flex",
-                isCompact ? "gap-0.5 lg:gap-1" : "gap-1 lg:gap-2.5"
+                "hidden items-center justify-self-center transition-[gap] duration-300 lg:flex",
+                isCompact ? "gap-0.5 xl:gap-1" : "gap-1 xl:gap-2.5"
               )}
             >
               {siteConfig.navLinks.map((link) => {
@@ -138,10 +138,10 @@ export function Header() {
                     key={link.href}
                     href={link.href}
                     className={cn(
-                      "rounded-full font-medium transition-all duration-200",
+                      "rounded-full font-mono font-medium transition-all duration-200",
                       isCompact
-                        ? "px-3 py-1.5 text-sm"
-                        : "px-3.5 py-1.5 text-sm lg:px-4 lg:text-[15px]",
+                        ? "px-3 py-1.5 text-xs"
+                        : "px-3.5 py-1.5 text-xs lg:px-4 lg:text-[13px]",
                       active
                         ? "bg-bg-elevated text-accent-ink"
                         : "text-text-secondary hover:bg-bg-elevated/70 hover:text-text-primary"
@@ -157,8 +157,8 @@ export function Header() {
             {/* RIGHT: Theme Switcher & Join CTA */}
             <div
               className={cn(
-                "hidden items-center justify-self-end transition-[gap] duration-300 md:flex",
-                isCompact ? "gap-2 lg:gap-2.5" : "gap-2 lg:gap-3.5"
+                "hidden items-center justify-self-end transition-[gap] duration-300 lg:flex",
+                isCompact ? "gap-2 xl:gap-2.5" : "gap-2 xl:gap-3.5"
               )}
             >
               <ThemeToggle
@@ -178,7 +178,7 @@ export function Header() {
             </div>
 
             {/* MOBILE CONTROLS */}
-            <div className="flex items-center gap-2 md:hidden">
+            <div className="flex items-center gap-2 lg:hidden">
               <ThemeToggle className="h-9 w-9 rounded-full" />
               <Button asChild variant="primary" size="sm" className="rounded-full">
                 <Link href="/join">Join</Link>
@@ -204,7 +204,7 @@ export function Header() {
         {mobileOpen && (
           <div
             id="mobile-navigation"
-            className="pointer-events-auto mt-2 w-full rounded-2xl border border-border-subtle bg-bg-secondary/95 px-4 py-4 shadow-xl backdrop-blur-md md:hidden"
+            className="pointer-events-auto mt-2 w-full rounded-2xl border border-border-subtle bg-bg-secondary/95 px-4 py-4 shadow-xl backdrop-blur-md lg:hidden"
           >
               <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
                 {siteConfig.navLinks.map((link) => {

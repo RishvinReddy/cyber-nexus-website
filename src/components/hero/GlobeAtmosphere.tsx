@@ -4,7 +4,7 @@ import * as React from "react";
 import * as THREE from "three";
 import { GLOBE_RADIUS } from "@/components/hero/globeData";
 
-const ATMOSPHERE_VERTEX = /* glsl */ `
+const OUTER_VERTEX = /* glsl */ `
   varying vec3 vNormal;
   varying vec3 vViewDir;
 
@@ -16,30 +16,39 @@ const ATMOSPHERE_VERTEX = /* glsl */ `
   }
 `;
 
-const ATMOSPHERE_FRAGMENT = /* glsl */ `
+const OUTER_FRAGMENT = /* glsl */ `
   varying vec3 vNormal;
   varying vec3 vViewDir;
 
   void main() {
     float viewDot = dot(vNormal, vViewDir);
-    // On BackSide, viewDot is 0.0 at the outer silhouette and negative toward the center.
-    // Fade smoothly from 0.0 at the outer edge so there is never a hard boundary.
-    float rimFade = smoothstep(0.0, -0.42, viewDot);
-    float coreFade = pow(clamp(1.0 + viewDot, 0.0, 1.0), 1.6);
-    float intensity = rimFade * coreFade * 0.55;
-    vec3 skyBlue = vec3(0.24, 0.68, 0.98);
+    float rimFade = smoothstep(0.0, -0.45, viewDot);
+    float coreFade = pow(clamp(1.0 + viewDot, 0.0, 1.0), 1.85);
+    float intensity = rimFade * coreFade * 0.62;
+    vec3 skyBlue = vec3(0.22, 0.66, 0.98);
     vec3 cyberLime = vec3(0.718, 0.941, 0.0);
-    vec3 glowColor = mix(skyBlue, cyberLime, 0.25);
+    vec3 glowColor = mix(skyBlue, cyberLime, 0.18);
     gl_FragColor = vec4(glowColor, 1.0) * intensity;
   }
 `;
 
+const INNER_RIM_FRAGMENT = /* glsl */ `
+  varying vec3 vNormal;
+  varying vec3 vViewDir;
+
+  void main() {
+    float fresnel = pow(1.0 - clamp(dot(vNormal, vViewDir), 0.0, 1.0), 3.2);
+    vec3 atmosCyan = vec3(0.26, 0.72, 0.98);
+    gl_FragColor = vec4(atmosCyan, fresnel * 0.42);
+  }
+`;
+
 export function GlobeAtmosphere() {
-  const material = React.useMemo(
+  const outerMaterial = React.useMemo(
     () =>
       new THREE.ShaderMaterial({
-        vertexShader: ATMOSPHERE_VERTEX,
-        fragmentShader: ATMOSPHERE_FRAGMENT,
+        vertexShader: OUTER_VERTEX,
+        fragmentShader: OUTER_FRAGMENT,
         blending: THREE.AdditiveBlending,
         side: THREE.BackSide,
         transparent: true,
@@ -48,15 +57,37 @@ export function GlobeAtmosphere() {
     []
   );
 
+  const innerMaterial = React.useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: OUTER_VERTEX,
+        fragmentShader: INNER_RIM_FRAGMENT,
+        blending: THREE.AdditiveBlending,
+        side: THREE.FrontSide,
+        transparent: true,
+        depthWrite: false,
+      }),
+    []
+  );
+
   React.useEffect(() => {
     return () => {
-      material.dispose();
+      outerMaterial.dispose();
+      innerMaterial.dispose();
     };
-  }, [material]);
+  }, [outerMaterial, innerMaterial]);
 
   return (
-    <mesh material={material}>
-      <sphereGeometry args={[GLOBE_RADIUS * 1.12, 56, 56]} />
-    </mesh>
+    <group>
+      {/* Inner Fresnel atmospheric limb scattering */}
+      <mesh material={innerMaterial}>
+        <sphereGeometry args={[GLOBE_RADIUS * 1.018, 56, 56]} />
+      </mesh>
+
+      {/* Outer soft atmospheric halo */}
+      <mesh material={outerMaterial}>
+        <sphereGeometry args={[GLOBE_RADIUS * 1.12, 56, 56]} />
+      </mesh>
+    </group>
   );
 }

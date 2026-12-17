@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/content/site";
-import { getEvents } from "@/lib/content";
+import { getEvents, getPublishedTeamMembers } from "@/lib/content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.domainUrl ?? "https://example.invalid";
@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/about",
     "/domains",
     "/events",
+    "/register",
     "/team",
     "/achievements",
     "/join",
@@ -28,5 +29,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  return [...staticRoutes, ...eventRoutes];
+  const teamRoutes = getPublishedTeamMembers().map((member) => ({
+    url: `${baseUrl}/team/${member.slug}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+
+  return [...staticRoutes, ...eventRoutes, ...teamRoutes];
 }

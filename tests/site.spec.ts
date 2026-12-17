@@ -129,7 +129,7 @@ test.describe("Cyber Nexus Website — Core E2E & Accessibility", () => {
     await expect(page.locator("h1")).toBeVisible();
   });
 
-  test("enforces Georgia headings, Times New Roman body, Courier New mono, and #080808 dark background", async ({
+  test("enforces Georgia headings, Times New Roman body, JetBrains Mono UI, and #080808 dark background", async ({
     page,
   }) => {
     await page.goto("/");
@@ -137,19 +137,22 @@ test.describe("Cyber Nexus Website — Core E2E & Accessibility", () => {
     const styles = await page.evaluate(() => {
       const body = getComputedStyle(document.body);
       const h1 = getComputedStyle(document.querySelector("h1")!);
+      const h2 = getComputedStyle(document.querySelector("h2")!);
       const mono = getComputedStyle(document.querySelector(".font-mono")!);
       return {
         bodyBg: body.backgroundColor,
         bodyFont: body.fontFamily,
         h1Font: h1.fontFamily,
+        h2Font: h2.fontFamily,
         monoFont: mono.fontFamily,
       };
     });
 
     expect(styles.bodyBg).toBe("rgb(8, 8, 8)");
     expect(styles.h1Font.toLowerCase()).toContain("georgia");
+    expect(styles.h2Font.toLowerCase()).toContain("georgia");
     expect(styles.bodyFont.toLowerCase()).toContain("times new roman");
-    expect(styles.monoFont.toLowerCase()).toContain("courier new");
+    expect(styles.monoFont.toLowerCase()).toContain("jetbrains");
 
     await page.getByRole("button", { name: /Switch to light theme/i }).click();
     const lightBg = await page.evaluate(

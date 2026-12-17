@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { User } from "lucide-react";
-import { getTeamMembers } from "@/lib/content";
-import type { TeamMember } from "@/lib/schemas/content";
+import { getPublishedTeamMembers } from "@/lib/content";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Badge } from "@/components/ui/badge";
-import { InteractiveCard } from "@/components/interactions/InteractiveCard";
+import { TeamMemberCard } from "@/components/team/TeamMemberCard";
 
 export const metadata: Metadata = {
   title: "Team",
@@ -65,143 +62,113 @@ const TEAM_DIVISIONS: readonly TeamDivisionConfig[] = [
   },
 ];
 
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) {
-    return (parts[0]?.slice(0, 2) ?? "CN").toUpperCase();
-  }
-  const first = parts[0]?.[0] ?? "";
-  const last = parts[parts.length - 1]?.[0] ?? "";
-  return `${first}${last}`.toUpperCase();
-}
-
-function MemberCard({ member }: { member: TeamMember }) {
-  return (
-    <InteractiveCard
-      maxTilt={3}
-      className="rounded-2xl border border-border-emphasis bg-bg-secondary p-5 transition-colors hover:border-accent-ink"
-    >
-      <article className="relative flex h-full flex-col justify-between gap-4">
-        <div className="space-y-4">
-          {/* Portrait Picture / Placeholder Frame */}
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border-subtle bg-bg-elevated">
-            {member.photoUrl ? (
-              <Image
-                src={member.photoUrl}
-                alt={member.name}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover"
-              />
-            ) : (
-              <div
-                aria-hidden="true"
-                className="relative flex h-full w-full flex-col items-center justify-center gap-2.5"
-              >
-                <div className="editorial-grid pointer-events-none absolute inset-0 opacity-45" />
-                <span className="relative inline-flex h-16 w-16 items-center justify-center rounded-full border border-border-emphasis bg-bg-secondary text-accent-ink shadow-sm">
-                  <User className="h-7 w-7" />
-                </span>
-                <span className="relative rounded-full border border-border-subtle bg-bg-secondary/90 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-text-secondary">
-                  {getInitials(member.name)} · Photo Placeholder
-                </span>
-              </div>
-            )}
-          </div>
-
-          <div>
-            <h3 className="text-lg font-bold leading-snug text-text-primary">
-              {member.name}
-            </h3>
-            <p className="mt-0.5 font-mono text-xs uppercase tracking-wider text-accent-ink">
-              {member.designation}
-            </p>
-          </div>
-
-          <p className="text-sm leading-relaxed text-text-secondary">
-            {member.bio}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-1.5 border-t border-border-subtle pt-4">
-          {member.interests.map((interest) => (
-            <Badge key={interest} variant="default">
-              {interest}
-            </Badge>
-          ))}
-        </div>
-      </article>
-    </InteractiveCard>
-  );
-}
-
 export default function TeamPage() {
-  const members = getTeamMembers();
-
-  const groupedDivisions = TEAM_DIVISIONS.map((division) => ({
-    ...division,
-    members: members.filter((m) => m.department === division.department),
-  })).filter((division) => division.members.length > 0);
+  const members = getPublishedTeamMembers();
 
   return (
     <>
       <PageHeader
-        eyebrow="MEET THE TEAM"
-        title="Leadership & division teams."
-        description="Cyber Nexus is led by student officers and division leads committed to transparent governance and peer mentorship."
+        eyebrow="TEAM"
+        title="People behind Cyber Nexus."
+        description="Student officers and division leads guiding operations, technical programs, outreach, and research."
         breadcrumbs={[{ label: "Team" }]}
       />
 
-      <section className="py-12 sm:py-16">
-        <div className="mx-auto max-w-[1240px] space-y-14 px-4 sm:px-6 lg:px-8">
-          {/* Quick-jump navigation for all teams */}
-          <nav
-            aria-label="Team divisions quick jump"
-            className="flex flex-wrap items-center gap-2 rounded-2xl border border-border-emphasis bg-bg-secondary p-2"
-          >
-            {groupedDivisions.map((division) => (
-              <a
-                key={division.id}
-                href={`#${division.id}`}
-                className="rounded-xl px-3.5 py-2 font-mono text-xs uppercase tracking-wider text-text-secondary transition-colors hover:bg-bg-elevated hover:text-accent-ink"
-              >
-                {division.title} ({division.members.length})
-              </a>
-            ))}
-          </nav>
-
-          {groupedDivisions.map((division) => (
-            <section
-              key={division.id}
-              id={division.id}
-              aria-labelledby={`team-heading-${division.id}`}
-              className="scroll-mt-24 border-b border-border-subtle pb-14 last:border-b-0 last:pb-0"
+      {/* Quick Division Navigation */}
+      {members.length > 0 && (
+        <section className="border-b border-border-subtle bg-bg-secondary/40 py-5">
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+            <nav
+              aria-label="Team divisions"
+              className="flex flex-wrap items-center gap-2"
             >
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-                <div>
-                  <h2
-                    id={`team-heading-${division.id}`}
-                    className="text-2xl font-bold text-text-primary sm:text-3xl"
+              {TEAM_DIVISIONS.map((division) => {
+                const count = members.filter(
+                  (m) => m.department === division.department
+                ).length;
+                if (count === 0) return null;
+                return (
+                  <a
+                    key={division.id}
+                    href={`#${division.id}`}
+                    className="inline-flex items-center gap-2 rounded-full border border-border-emphasis bg-bg-secondary px-3.5 py-1.5 font-mono text-xs text-text-secondary transition-colors hover:border-accent-ink hover:text-text-primary"
                   >
-                    {division.title}
+                    <span>{division.title}</span>
+                    <span className="text-accent-ink">({count})</span>
+                  </a>
+                );
+              })}
+            </nav>
+          </div>
+        </section>
+      )}
+
+      <section className="py-16 sm:py-20">
+        <div className="mx-auto max-w-[1240px] space-y-16 px-4 sm:px-6 lg:px-8">
+          {members.length > 0 ? (
+            TEAM_DIVISIONS.map((division) => {
+              const divisionMembers = members.filter(
+                (m) => m.department === division.department
+              );
+              if (divisionMembers.length === 0) return null;
+
+              return (
+                <section
+                  key={division.id}
+                  id={division.id}
+                  aria-labelledby={`${division.id}-heading`}
+                  className="scroll-mt-24 space-y-6"
+                >
+                  <div className="flex flex-col gap-2 border-b border-border-subtle pb-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                      <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent-ink">
+                        DIVISION
+                      </p>
+                      <h2
+                        id={`${division.id}-heading`}
+                        className="mt-1 text-2xl font-bold text-text-primary sm:text-3xl"
+                      >
+                        {division.title}
+                      </h2>
+                      <p className="mt-1 max-w-2xl text-sm text-text-secondary">
+                        {division.description}
+                      </p>
+                    </div>
+                    <span className="font-mono text-xs uppercase tracking-wider text-text-secondary">
+                      {divisionMembers.length}{" "}
+                      {divisionMembers.length === 1 ? "Member" : "Members"}
+                    </span>
+                  </div>
+
+                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {divisionMembers.map((member) => (
+                      <TeamMemberCard key={member.id} member={member} />
+                    ))}
+                  </div>
+                </section>
+              );
+            })
+          ) : (
+            <div className="rounded-2xl border border-border-emphasis bg-bg-secondary p-8 sm:p-10">
+              <div className="flex items-start gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-emphasis bg-bg-elevated text-accent-ink">
+                  <User className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
+                    TEAM ROSTER PENDING
+                  </p>
+                  <h2 className="mt-1 text-xl font-bold text-text-primary">
+                    Consented leadership and team profiles are being finalized
                   </h2>
-                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-secondary sm:text-base">
-                    {division.description}
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-secondary">
+                    Team member profiles are published only after individual
+                    role confirmation and explicit consent.
                   </p>
                 </div>
-                <Badge variant="accent">
-                  {division.members.length}{" "}
-                  {division.members.length === 1 ? "Member" : "Members"}
-                </Badge>
               </div>
-
-              <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {division.members.map((member) => (
-                  <MemberCard key={member.id} member={member} />
-                ))}
-              </div>
-            </section>
-          ))}
+            </div>
+          )}
         </div>
       </section>
     </>

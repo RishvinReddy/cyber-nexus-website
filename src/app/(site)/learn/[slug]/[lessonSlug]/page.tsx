@@ -61,6 +61,7 @@ export default async function LearningLessonPage({ params }: PageProps) {
       />
 
       <LearningPathExperience
+        key={`${path.slug}:${lesson.slug}`}
         path={path}
         lesson={lesson}
         lessonIndex={index}

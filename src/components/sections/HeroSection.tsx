@@ -14,7 +14,10 @@ const CyberGlobe = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[340px] w-full sm:h-[420px] md:h-[480px] lg:h-[560px] xl:h-[600px]" />
+      <div
+        aria-hidden="true"
+        className="h-[280px] w-full sm:h-[370px] md:h-[430px] lg:h-[510px] xl:h-[550px]"
+      />
     ),
   }
 );
@@ -27,7 +30,7 @@ export function HeroSection() {
         aria-hidden="true"
       />
       <CursorSpotlight />
-      <div className="relative mx-auto max-w-[1240px] px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-22">
+      <div className="relative mx-auto max-w-[1240px] px-4 py-10 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-6">
           <motion.div
             className="lg:col-span-7"
@@ -43,11 +46,11 @@ export function HeroSection() {
               {siteConfig.tagline}
             </h1>
 
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-secondary sm:text-lg">
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-text-secondary sm:mt-6 sm:text-lg">
               {siteConfig.description}
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-7 flex flex-wrap items-center gap-3 sm:mt-9 sm:gap-4">
               <MagneticButton cursorLabel="EXPLORE">
                 <Button asChild variant="primary" size="lg">
                   <Link href="/about">
@@ -58,7 +61,7 @@ export function HeroSection() {
               </MagneticButton>
               <MagneticButton>
                 <Button asChild variant="secondary" size="lg">
-                  <Link href="/join">Join the Community</Link>
+                  <Link href="/learn">Explore Learning</Link>
                 </Button>
               </MagneticButton>
             </div>
@@ -67,6 +70,38 @@ export function HeroSection() {
           <div className="lg:col-span-5 lg:-mr-10 xl:-mr-16">
             <CyberGlobe />
           </div>
+        </div>
+
+        <div className="mt-8 flex justify-center sm:mt-10">
+          <a
+            href="#about"
+            aria-label="scroll down to Mission & Identity"
+            className="group inline-flex flex-col items-center text-text-secondary transition-transform duration-200 hover:translate-y-1 hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink"
+          >
+            <span className="mb-1.5 font-heading text-base italic tracking-wide leading-none">
+              scroll down
+            </span>
+            <svg
+              className="h-12 w-7 animate-bounce motion-reduce:animate-none"
+              viewBox="0 0 40 80"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M20 4 C19.8 28, 20.3 52, 20 73"
+                stroke="currentColor"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M9 60 C13 65, 17 70, 20 74 C23 70, 27 65, 31 60"
+                stroke="currentColor"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </a>
         </div>
       </div>
     </section>

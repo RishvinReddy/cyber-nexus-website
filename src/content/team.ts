@@ -7,6 +7,8 @@ export const teamMembers: TeamMember[] = [
   // Executive Leadership
   {
     id: "abhivarnika-m",
+    slug: "abhivarnika-m",
+    isPublished: true,
     name: "Abhivarnika M",
     designation: "Vice President",
     department: "Executive Leadership",
@@ -16,6 +18,8 @@ export const teamMembers: TeamMember[] = [
   },
   {
     id: "lakshya-bamboli",
+    slug: "lakshya-bamboli",
+    isPublished: true,
     name: "Lakshya Bamboli",
     designation: "Secretary",
     department: "Executive Leadership",
@@ -25,6 +29,8 @@ export const teamMembers: TeamMember[] = [
   },
   {
     id: "manikanta-lakshma-reddy",
+    slug: "manikanta-lakshma-reddy",
+    isPublished: true,
     name: "Manikanta Lakshma Reddy",
     designation: "Co Secretary",
     department: "Executive Leadership",
@@ -34,6 +40,8 @@ export const teamMembers: TeamMember[] = [
   },
   {
     id: "sparsh-jhunjhunwala",
+    slug: "sparsh-jhunjhunwala",
+    isPublished: true,
     name: "Sparsh Jhunjhunwala",
     designation: "Treasurer",
     department: "Executive Leadership",
@@ -43,6 +51,8 @@ export const teamMembers: TeamMember[] = [
   },
   {
     id: "macha-saikamal",
+    slug: "macha-saikamal",
+    isPublished: true,
     name: "Macha Saikamal",
     designation: "Co Treasurer",
     department: "Executive Leadership",
@@ -54,6 +64,8 @@ export const teamMembers: TeamMember[] = [
   // Operations
   {
     id: "anser",
+    slug: "anser",
+    isPublished: true,
     name: "Anser",
     designation: "Operational Lead",
     department: "Operations",
@@ -63,6 +75,8 @@ export const teamMembers: TeamMember[] = [
   },
   {
     id: "srimanth-ch",
+    slug: "srimanth-ch",
+    isPublished: true,
     name: "Srimanth Ch",
     designation: "Operational Lead",
     department: "Operations",
@@ -72,6 +86,8 @@ export const teamMembers: TeamMember[] = [
   },
   {
     id: "hansith-t",
+    slug: "hansith-t",
+    isPublished: true,
     name: "Hansith T",
     designation: "Operational Lead",
     department: "Operations",
@@ -83,15 +99,145 @@ export const teamMembers: TeamMember[] = [
   // Technical
   {
     id: "rishvin",
-    name: "Rishvin",
+    slug: "rishvin-reddy",
+    isPublished: true,
+    name: "Rishvin Reddy",
     designation: "Technical Lead",
     department: "Technical",
     tier: "team",
-    bio: "Leads technical architecture, engineering builds, and security lab initiatives.",
-    interests: ["Security Engineering", "Systems"],
+    photoUrl: "/images/team/rishvin-reddy.jpg",
+    academicProgram: "B.Tech – CSE (Blockchain, IoT & Cybersecurity)",
+    academicYear: "3rd Year (Class of 2028)",
+    bio: "Computer Science and Engineering student passionate about building practical software systems, exploring cybersecurity, and working on emerging technologies. Founder of Rishvin Labs.",
+    about:
+      "I am a Computer Science and Engineering student at Woxsen University, School of Technology (B.Tech – CSE, specializing in Blockchain, IoT and Cybersecurity; 3rd Year, Class of 2028). I am passionate about building practical software systems, exploring cybersecurity, and working on emerging technologies. I enjoy developing real-world applications, researching security challenges, and turning technical ideas into useful products. I am also the founder of Rishvin Labs (rishvin-labs.vercel.app), where I work on software development and technology-driven solutions.",
+    interests: [
+      "Cybersecurity & DFIR",
+      "Full-Stack Software Development",
+      "Blockchain & Smart Contracts",
+      "IoT & Embedded Systems",
+      "Network Security & Incident Response",
+      "Secure Software Architecture",
+    ],
+    skills: [
+      "Python",
+      "JavaScript",
+      "TypeScript",
+      "Java",
+      "React.js",
+      "Next.js",
+      "HTML",
+      "CSS",
+      "Tailwind CSS",
+      "Node.js",
+      "Express.js",
+      "FastAPI",
+      "PostgreSQL",
+      "MySQL",
+      "SQLite",
+      "Supabase",
+      "Git",
+      "GitHub",
+      "Docker",
+      "Linux",
+      "Wireshark",
+      "REST APIs",
+      "MQTT",
+      "Blockchain Development",
+      "Digital Forensics",
+    ],
+    responsibilities: [
+      "Lead and coordinate technical initiatives, activities, and project development within the club.",
+      "Guide and support members in software development, cybersecurity, and emerging technologies.",
+      "Plan and conduct technical workshops, hands-on sessions, and knowledge-sharing activities.",
+      "Encourage collaborative project development, technical experimentation, and practical learning.",
+      "Assist in organizing technical events, hackathons, coding competitions, and cybersecurity-related activities.",
+      "Explore new tools, technologies, and industry practices to strengthen the club's technical capabilities.",
+    ],
+    projects: [
+      {
+        name: "ForensiX – Modular Digital Forensics Platform",
+        description:
+          "A modular DFIR platform focused on evidence acquisition, preservation, verification, and forensic investigation.",
+        technologies: ["Electron", "React", "TypeScript", "Node.js", "Prisma", "SQLite"],
+      },
+      {
+        name: "ChainForensics – Blockchain-Backed IoT Forensic Evidence Platform",
+        description:
+          "A platform designed to preserve the integrity and traceability of IoT forensic evidence using blockchain technology.",
+        technologies: [
+          "ESP32",
+          "Raspberry Pi",
+          "MQTT",
+          "Node.js",
+          "Hyperledger Fabric",
+          "Ethereum",
+          "IPFS",
+        ],
+      },
+      {
+        name: "NetInspect – Browser-Based PCAP Analyzer",
+        description:
+          "A browser-based network traffic analysis tool for inspecting and understanding packet capture files.",
+        technologies: ["JavaScript", "React", "Network Protocol Analysis", "PCAP"],
+      },
+      {
+        name: "PrismTransfer – Offline Camera-to-Camera File Transfer",
+        description:
+          "An offline file-sharing application that transfers data between devices using animated QR codes, without requiring an internet connection.",
+        technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "QR Codes"],
+      },
+      {
+        name: "Smart Bin – Intelligent Waste Management System",
+        description:
+          "A smart waste management solution combining predictive fill-level analysis, optimized collection routes, and an intelligent dashboard.",
+        technologies: ["Python", "XGBoost", "OR-Tools", "FastAPI", "React", "Ollama"],
+      },
+      {
+        name: "WBOS – WhatsApp Business Operating System",
+        description:
+          "A business operations platform designed to streamline customer engagement, sales, and marketing workflows.",
+        technologies: ["Node.js", "JavaScript", "APIs", "Automation", "Database Systems"],
+      },
+      {
+        name: "ClientFlow – Multi-Tenant Booking SaaS",
+        description:
+          "A booking and business management platform designed around multi-tenant architecture and secure data access.",
+        technologies: ["Next.js", "TypeScript", "Supabase", "Drizzle ORM", "PostgreSQL"],
+      },
+    ],
+    experience: [
+      {
+        role: "Founder | Full-Stack Developer | Cybersecurity Practitioner",
+        organization: "Rishvin Labs",
+        summary:
+          "Working on software products, full-stack applications, and technology-driven solutions (https://rishvin-labs.vercel.app).",
+      },
+    ],
+    certifications: [
+      {
+        name: "Cisco Networking Academy Certification",
+        issuer: "Cisco Networking Academy",
+      },
+    ],
+    achievements: [
+      "Founder of Rishvin Labs, working on software products and technology solutions.",
+      "Presented the WBOS project at TechSphere 2026 – National Science & Technology Student Conclave, Woxsen University.",
+      "Government of India-registered design patent.",
+      "Actively exploring technical research and development in cybersecurity, digital forensics, blockchain, and secure software systems.",
+    ],
+    linkedinUrl: "https://www.linkedin.com/in/rishvinreddy/",
+    githubUrl: "https://github.com/RishvinReddy",
+    socialLinks: {
+      portfolio: "https://rishvinreddy.vercel.app",
+      github: "https://github.com/RishvinReddy",
+      linkedin: "https://www.linkedin.com/in/rishvinreddy/",
+    },
   },
   {
     id: "maganti-venkata-vishwaksena",
+    slug: "maganti-venkata-vishwaksena",
+    isPublished: true,
     name: "Maganti Venkata Vishwaksena",
     designation: "Technical Lead",
     department: "Technical",
@@ -103,6 +249,8 @@ export const teamMembers: TeamMember[] = [
   // Marketing & Digital Media
   {
     id: "shaik-shahul-parvez",
+    slug: "shaik-shahul-parvez",
+    isPublished: true,
     name: "Shaik Shahul Parvez",
     designation: "Marketing & Digital Media",
     department: "Marketing & Digital Media",
@@ -112,6 +260,8 @@ export const teamMembers: TeamMember[] = [
   },
   {
     id: "hansika-nune",
+    slug: "hansika-nune",
+    isPublished: true,
     name: "Hansika Nune",
     designation: "Marketing & Digital Media",
     department: "Marketing & Digital Media",
@@ -121,6 +271,8 @@ export const teamMembers: TeamMember[] = [
   },
   {
     id: "raj-sehan",
+    slug: "raj-sehan",
+    isPublished: true,
     name: "Raj Sehan",
     designation: "Marketing & Digital Media",
     department: "Marketing & Digital Media",
@@ -132,6 +284,8 @@ export const teamMembers: TeamMember[] = [
   // Outreach
   {
     id: "veekshitha",
+    slug: "veekshitha",
+    isPublished: true,
     name: "Veekshitha",
     designation: "Outreach Lead",
     department: "Outreach",
@@ -141,6 +295,8 @@ export const teamMembers: TeamMember[] = [
   },
   {
     id: "vaishnavi-konkimalla",
+    slug: "vaishnavi-konkimalla",
+    isPublished: true,
     name: "Vaishnavi Konkimalla",
     designation: "Outreach Lead",
     department: "Outreach",
@@ -152,6 +308,8 @@ export const teamMembers: TeamMember[] = [
   // Training & Research
   {
     id: "bhavi-mahnot",
+    slug: "bhavi-mahnot",
+    isPublished: true,
     name: "Bhavi Mahnot",
     designation: "Training & Research",
     department: "Training & Research",
@@ -161,6 +319,8 @@ export const teamMembers: TeamMember[] = [
   },
   {
     id: "siddeshwar-kasetty",
+    slug: "siddeshwar-kasetty",
+    isPublished: true,
     name: "Siddeshwar Kasetty",
     designation: "Training & Research",
     department: "Training & Research",
@@ -170,6 +330,8 @@ export const teamMembers: TeamMember[] = [
   },
   {
     id: "vindhya-lekhana",
+    slug: "vindhya-lekhana",
+    isPublished: true,
     name: "Vindhya Lekhana",
     designation: "Training & Research",
     department: "Training & Research",

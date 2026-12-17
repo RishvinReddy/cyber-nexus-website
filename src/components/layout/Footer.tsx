@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Mail } from "lucide-react";
+import { InstagramIcon } from "@/components/ui/InstagramIcon";
 import { siteConfig } from "@/content/site";
 import { CyberNexusMark } from "@/components/layout/CyberNexusMark";
 
@@ -51,19 +53,14 @@ export function Footer() {
             </h2>
             <div className="mt-4 space-y-2.5 text-sm text-text-secondary">
               <p>
-                Official mailbox:{" "}
-                {siteConfig.contactEmail ? (
-                  <a
-                    href={`mailto:${siteConfig.contactEmail}`}
-                    className="text-text-primary underline decoration-border-emphasis underline-offset-4 hover:text-accent-ink"
-                  >
-                    {siteConfig.contactEmail}
-                  </a>
-                ) : (
-                  <span className="font-mono text-xs text-text-secondary">
-                    Pending publication
-                  </span>
-                )}
+                <a
+                  href={siteConfig.emailUrl}
+                  aria-label={`${siteConfig.email} — Email Woxsen Cyber Nexus`}
+                  className="inline-flex items-center gap-2 font-mono text-xs text-text-primary underline decoration-border-emphasis underline-offset-4 transition-colors hover:text-accent-ink"
+                >
+                  <Mail size={15} aria-hidden="true" />
+                  <span>{siteConfig.email}</span>
+                </a>
               </p>
               {siteConfig.socialLinks.length > 0 ? (
                 <ul className="flex flex-wrap gap-3 pt-1">
@@ -73,9 +70,13 @@ export function Footer() {
                         href={social.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-text-primary underline decoration-border-emphasis underline-offset-4 hover:text-accent-ink"
+                        aria-label={`${social.handle ?? social.label} — Follow Woxsen Cyber Nexus on ${social.label}`}
+                        className="inline-flex items-center gap-2 font-mono text-xs text-text-primary underline decoration-border-emphasis underline-offset-4 transition-colors hover:text-accent-ink"
                       >
-                        {social.label}
+                        {social.label === "Instagram" && (
+                          <InstagramIcon size={16} />
+                        )}
+                        <span>{social.handle ?? social.label}</span>
                       </a>
                     </li>
                   ))}

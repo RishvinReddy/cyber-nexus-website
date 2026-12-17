@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail } from "lucide-react";
+import { InstagramIcon } from "@/components/ui/InstagramIcon";
 import { siteConfig } from "@/content/site";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -27,24 +29,25 @@ export default function ContactPage() {
               <h2 className="mt-4 text-xl font-bold text-text-primary">
                 Official Club Mailbox
               </h2>
-              {siteConfig.contactEmail ? (
-                <p className="mt-3 text-base text-text-secondary">
-                  Write to{" "}
-                  <a
-                    href={`mailto:${siteConfig.contactEmail}`}
-                    className="text-accent-ink underline underline-offset-4"
-                  >
-                    {siteConfig.contactEmail}
+              <p className="mt-3 text-base text-text-secondary">
+                Write to{" "}
+                <a
+                  href={siteConfig.emailUrl}
+                  aria-label="Email Woxsen Cyber Nexus"
+                  className="font-mono text-sm text-accent-ink underline underline-offset-4"
+                >
+                  {siteConfig.email}
+                </a>{" "}
+                for official club communications, speaker invitations, and
+                collaborations.
+              </p>
+              <div className="mt-5">
+                <Button asChild variant="primary">
+                  <a href={siteConfig.emailUrl} aria-label="Email Woxsen Cyber Nexus">
+                    Email Cyber Nexus
                   </a>
-                  .
-                </p>
-              ) : (
-                <p className="mt-3 text-sm leading-relaxed text-text-secondary">
-                  The official club-controlled mailbox is pending final
-                  confirmation by club leadership. Personal member emails and
-                  phone numbers are intentionally not published.
-                </p>
-              )}
+                </Button>
+              </div>
             </div>
 
             <div className="rounded-2xl border border-border-emphasis bg-bg-secondary p-8">
@@ -59,9 +62,16 @@ export default function ContactPage() {
                         href={social.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-accent-ink underline underline-offset-4"
+                        aria-label={`Follow Woxsen Cyber Nexus on ${social.label}`}
+                        className="inline-flex items-center gap-2 font-mono text-sm text-accent-ink underline underline-offset-4 transition-opacity hover:opacity-80"
                       >
-                        {social.label}
+                        {social.label === "Instagram" && (
+                          <InstagramIcon className="h-4 w-4" />
+                        )}
+                        <span>
+                          {social.label}
+                          {social.handle ? ` (${social.handle})` : ""}
+                        </span>
                       </a>
                     </li>
                   ))}

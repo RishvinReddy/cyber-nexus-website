@@ -6,7 +6,13 @@ import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import { GLOBE_RADIUS } from "@/components/hero/globeData";
 
-export function Earth({ paused = false }: { paused?: boolean }) {
+export function Earth({
+  paused = false,
+  isMobile = false,
+}: {
+  paused?: boolean;
+  isMobile?: boolean;
+}) {
   const cloudsRef = React.useRef<THREE.Mesh>(null);
 
   const [colorMap, normalMap, specularMap, cloudsMap] = useTexture([
@@ -18,31 +24,33 @@ export function Earth({ paused = false }: { paused?: boolean }) {
 
   useFrame((_, delta) => {
     if (paused || !cloudsRef.current) return;
-    cloudsRef.current.rotation.y += delta * 0.03;
+    cloudsRef.current.rotation.y += delta * 0.02;
   });
+
+  const segments = isMobile ? 48 : 72;
 
   return (
     <group>
-      {/* Realistic Earth sphere */}
+      {/* Physical Earth sphere with enhanced ocean specular & continental relief */}
       <mesh>
-        <sphereGeometry args={[GLOBE_RADIUS, 72, 72]} />
+        <sphereGeometry args={[GLOBE_RADIUS, segments, segments]} />
         <meshPhongMaterial
           map={colorMap}
           normalMap={normalMap}
-          normalScale={new THREE.Vector2(0.85, 0.85)}
+          normalScale={new THREE.Vector2(1.05, 1.05)}
           specularMap={specularMap}
-          specular={new THREE.Color("#263848")}
-          shininess={12}
+          specular={new THREE.Color("#4B8AC4")}
+          shininess={26}
         />
       </mesh>
 
       {/* Drifting atmospheric cloud layer */}
       <mesh ref={cloudsRef}>
-        <sphereGeometry args={[GLOBE_RADIUS * 1.012, 64, 64]} />
+        <sphereGeometry args={[GLOBE_RADIUS * 1.011, isMobile ? 40 : 60, isMobile ? 40 : 60]} />
         <meshPhongMaterial
           map={cloudsMap}
           transparent
-          opacity={0.32}
+          opacity={0.28}
           depthWrite={false}
         />
       </mesh>

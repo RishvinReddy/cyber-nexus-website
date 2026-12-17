@@ -24,6 +24,13 @@ function validateAll() {
   z.array(ProjectSchema).parse(projects);
   z.array(EventSchema).parse(events);
   z.array(TeamMemberSchema).parse(teamMembers);
+  const seenSlugs = new Set<string>();
+  for (const member of teamMembers) {
+    if (seenSlugs.has(member.slug)) {
+      throw new Error(`Duplicate team member slug detected: ${member.slug}`);
+    }
+    seenSlugs.add(member.slug);
+  }
   z.array(AchievementSchema).parse(achievements);
   console.log("All Cyber Nexus content files validated successfully.");
 }

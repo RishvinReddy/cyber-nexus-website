@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { ArrowUpRight, ChevronLeft, ChevronRight, User } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, User } from "lucide-react";
 import {
   AnimatePresence,
   motion,
@@ -22,33 +23,51 @@ export function TeamHorizontalCarousel({
   members,
   label,
 }: TeamHorizontalCarouselProps) {
-  const [activeIndex, setActiveIndex] = React.useState(0);
+  const [manualIndex, setManualIndex] = React.useState(0);
+  const [flowPos, setFlowPos] = React.useState(0);
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const [isPaused, setIsPaused] = React.useState(false);
   const prefersReducedMotion = useReducedMotion();
 
   const count = members.length;
+  const shouldFlow =
+    !prefersReducedMotion && count >= 3 && !isPaused && hoveredId === null;
+  const activeIndex = count >= 3 ? Math.round(flowPos) % count : manualIndex;
 
   React.useEffect(() => {
-    if (prefersReducedMotion || count <= 1 || isPaused || hoveredId !== null) {
-      return;
-    }
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % count);
-    }, 2000);
-    return () => window.clearInterval(timer);
-  }, [prefersReducedMotion, count, isPaused, hoveredId]);
+    if (!shouldFlow) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    const SPEED_CARDS_PER_SEC = 0.2;
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      lastTime = now;
+      setFlowPos((prev) => (prev + dt * SPEED_CARDS_PER_SEC) % count);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [shouldFlow, count]);
 
   if (members.length === 0) {
     return null;
   }
 
+  function selectIndex(nextIdx: number) {
+    const normalized = ((nextIdx % count) + count) % count;
+    setManualIndex(normalized);
+    setFlowPos(normalized);
+  }
+
   function goPrev() {
-    setActiveIndex((prev) => (prev - 1 + count) % count);
+    selectIndex((count >= 3 ? Math.round(flowPos) : manualIndex) - 1);
   }
 
   function goNext() {
-    setActiveIndex((prev) => (prev + 1) % count);
+    selectIndex((count >= 3 ? Math.round(flowPos) : manualIndex) + 1);
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
@@ -74,9 +93,10 @@ export function TeamHorizontalCarousel({
   }
 
   function getRelativeOffset(index: number) {
-    let diff = index - activeIndex;
-    if (diff > count / 2) diff -= count;
-    if (diff < -count / 2) diff += count;
+    const center = count >= 3 ? flowPos : activeIndex;
+    let diff = index - center;
+    while (diff > count / 2) diff -= count;
+    while (diff < -count / 2) diff += count;
     return diff;
   }
 
@@ -117,7 +137,7 @@ export function TeamHorizontalCarousel({
               onHoverEnd={() =>
                 setHoveredId((prev) => (prev === member.id ? null : prev))
               }
-              onSelect={() => setActiveIndex(idx)}
+              onSelect={() => selectIndex(idx)}
               reducedMotion
             />
           ))}
@@ -164,45 +184,43 @@ export function TeamHorizontalCarousel({
             {members.map((member, idx) => {
               const offset = getRelativeOffset(idx);
               const absOffset = Math.abs(offset);
-              const isVisible = absOffset <= 2;
-              const isActive = offset === 0;
+              const isVisible = absOffset <= 2.4;
+              const isActive = absOffset < 0.45;
               const isPopoutOpen = hoveredId === member.id;
 
               if (!isVisible) return null;
 
+              const scale = Math.max(0.68, 1 - absOffset * 0.16);
+              const opacity = Math.max(0, 1 - absOffset * 0.36);
+
               return (
-                <motion.div
+                <div
                   key={member.id}
-                  initial={false}
-                  animate={{
-                    x: offset * 280,
-                    scale: isActive ? 1 : absOffset === 1 ? 0.84 : 0.7,
-                    opacity: isActive ? 1 : absOffset === 1 ? 0.62 : 0.28,
-                    zIndex: isPopoutOpen ? 30 : 15 - absOffset,
+                  style={{
+                    transform: `translate3d(${offset * 280}px, 0, 0) scale(${scale})`,
+                    zIndex: isPopoutOpen ? 30 : Math.round(20 - absOffset * 5),
+                    transition: shouldFlow
+                      ? "none"
+                      : "transform 360ms cubic-bezier(0.22, 1, 0.36, 1)",
                   }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 240,
-                    damping: 28,
-                    mass: 0.9,
-                  }}
-                  onClick={() => setActiveIndex(idx)}
+                  onClick={() => selectIndex(idx)}
                   className={cn(
-                    "absolute w-[280px] sm:w-[320px] select-none",
+                    "absolute w-[280px] sm:w-[320px] select-none will-change-transform",
                     isActive ? "cursor-default" : "cursor-pointer"
                   )}
                 >
                   <CarouselPortraitCard
                     member={member}
                     isActive={isActive}
+                    cardOpacity={opacity}
                     isPopoutOpen={isPopoutOpen}
                     onHoverStart={() => setHoveredId(member.id)}
                     onHoverEnd={() =>
                       setHoveredId((prev) => (prev === member.id ? null : prev))
                     }
-                    onSelect={() => setActiveIndex(idx)}
+                    onSelect={() => selectIndex(idx)}
                   />
-                </motion.div>
+                </div>
               );
             })}
           </motion.div>
@@ -244,7 +262,7 @@ export function TeamHorizontalCarousel({
                 role="tab"
                 aria-selected={idx === activeIndex}
                 aria-label={`View ${member.name}`}
-                onClick={() => setActiveIndex(idx)}
+                onClick={() => selectIndex(idx)}
                 className={cn(
                   "h-1.5 rounded-full transition-all cursor-pointer",
                   idx === activeIndex
@@ -263,6 +281,7 @@ export function TeamHorizontalCarousel({
 interface CarouselPortraitCardProps {
   member: TeamMember;
   isActive: boolean;
+  cardOpacity?: number;
   isPopoutOpen: boolean;
   onHoverStart: () => void;
   onHoverEnd: () => void;
@@ -273,6 +292,7 @@ interface CarouselPortraitCardProps {
 function CarouselPortraitCard({
   member,
   isActive,
+  cardOpacity = 1,
   isPopoutOpen,
   onHoverStart,
   onHoverEnd,
@@ -296,33 +316,51 @@ function CarouselPortraitCard({
     >
       {/* Portrait Image Surface */}
       <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-bg-elevated">
-        {member.photoUrl ? (
-          <Image
-            src={member.photoUrl}
-            alt={`${member.name}, ${member.designation}`}
-            fill
-            sizes="(max-width: 640px) 280px, 320px"
-            className={cn(
-              "object-cover transition-transform duration-500 ease-out",
-              !reducedMotion && "group-hover:scale-105"
-            )}
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-text-secondary">
-            <User className="h-14 w-14 opacity-50" aria-hidden="true" />
-          </div>
-        )}
+        <div
+          className="absolute inset-0 transition-opacity duration-300"
+          style={{ opacity: cardOpacity }}
+        >
+          {member.photoUrl ? (
+            <Image
+              src={member.photoUrl}
+              alt={`${member.name}, ${member.designation}`}
+              fill
+              sizes="(max-width: 640px) 280px, 320px"
+              className={cn(
+                "object-cover transition-transform duration-500 ease-out",
+                !reducedMotion && "group-hover:scale-105"
+              )}
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-text-secondary">
+              <User className="h-14 w-14 opacity-50" aria-hidden="true" />
+            </div>
+          )}
 
-        {/* Bottom gradient + concise identity bar */}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-5 pt-14">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-accent-primary">
-            {member.designation}
-          </p>
-          <h3 className="mt-0.5 text-xl font-bold text-[#F5F5F5]">
-            {member.name}
-          </h3>
-          <p className="mt-0.5 text-xs text-[#D4D4D4]">{member.department}</p>
+          {/* Bottom gradient + concise identity bar */}
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-5 pt-14">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-accent-primary">
+              {member.designation}
+            </p>
+            <h3 className="mt-0.5 text-xl font-bold text-[#F5F5F5]">
+              {member.name}
+            </h3>
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <p className="text-xs text-[#D4D4D4]">{member.department}</p>
+            </div>
+          </div>
         </div>
+
+        {/* Direct profile link (top-left, opposite Info button, never covered by bottom popout) */}
+        <Link
+          href={`/team/${member.slug}`}
+          onClick={(e) => e.stopPropagation()}
+          aria-label={`View profile for ${member.name}`}
+          className="absolute left-3 top-3 z-20 inline-flex items-center gap-1 rounded-full border border-white/25 bg-[#121212] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#F5F5F5] shadow-sm transition-colors hover:border-accent-primary hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+        >
+          <span>View Profile</span>
+          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </Link>
 
         {/* Interactive toggle button for touch / keyboard accessibility */}
         <button
@@ -337,8 +375,12 @@ function CarouselPortraitCard({
             }
           }}
           aria-expanded={isPopoutOpen}
-          aria-label={`Inspect role and bio for ${member.name}`}
-          className="absolute right-3 top-3 rounded-full border border-white/20 bg-black/60 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#F5F5F5] backdrop-blur-sm transition-colors hover:border-accent-primary hover:text-accent-primary cursor-pointer"
+          aria-label={
+            isPopoutOpen
+              ? `Close role and bio for ${member.name}`
+              : `Info — Inspect role and bio for ${member.name}`
+          }
+          className="absolute right-3 top-3 rounded-full border border-white/25 bg-[#121212] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#F5F5F5] shadow-sm transition-colors hover:border-accent-primary hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink cursor-pointer"
         >
           {isPopoutOpen ? "Close" : "Info"}
         </button>
@@ -410,6 +452,16 @@ function CarouselPortraitCard({
                 ))}
               </div>
             )}
+
+            <div className="mt-3 border-t border-border-subtle pt-2.5">
+              <Link
+                href={`/team/${member.slug}`}
+                className="inline-flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-wider text-accent-ink hover:underline"
+              >
+                <span>View Profile</span>
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </Link>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

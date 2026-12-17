@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Mail } from "lucide-react";
+import { InstagramIcon } from "@/components/ui/InstagramIcon";
 import { siteConfig } from "@/content/site";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MagneticButton } from "@/components/interactions/MagneticButton";
+import { MembershipInterestForm } from "@/components/join/MembershipInterestForm";
 
 export const metadata: Metadata = {
   title: "Join Cyber Nexus",
@@ -155,7 +158,7 @@ function MembershipStatusCard() {
         </div>
       </div>
 
-      <div className="mt-7">
+      <div className="mt-7 space-y-3">
         <MagneticButton className="w-full" cursorLabel="CONTACT">
           <Button asChild variant="primary" className="w-full">
             <Link href="/contact">
@@ -166,7 +169,27 @@ function MembershipStatusCard() {
             </Link>
           </Button>
         </MagneticButton>
-        <p className="mt-4 text-center text-xs leading-5 text-text-secondary">
+        <Button asChild variant="secondary" className="w-full">
+          <a
+            href={siteConfig.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Follow Woxsen Cyber Nexus on Instagram"
+          >
+            <InstagramIcon className="h-4 w-4" />
+            <span>Follow @woxsen_cybernexus</span>
+          </a>
+        </Button>
+        <Button asChild variant="outline" className="w-full">
+          <a
+            href={siteConfig.emailUrl}
+            aria-label="Email Woxsen Cyber Nexus"
+          >
+            <Mail className="h-4 w-4" aria-hidden="true" />
+            <span>{siteConfig.email}</span>
+          </a>
+        </Button>
+        <p className="pt-1 text-center text-xs leading-5 text-text-secondary">
           This website does not automatically accept membership applications.
         </p>
       </div>
@@ -425,6 +448,13 @@ export default function JoinPage() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* MEMBERSHIP INTEREST FORM */}
+      <section className="pt-20 sm:pt-24">
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          <MembershipInterestForm />
         </div>
       </section>
 

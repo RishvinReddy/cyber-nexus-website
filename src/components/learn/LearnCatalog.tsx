@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { Bookmark, Clock, Compass, PlayCircle } from "lucide-react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import {
   authoredLearningPaths,
-  isAuthoredLearningPath,
+  getAuthoredLearningPath,
+  getTotalMinutes,
   totalAuthoredLessons,
 } from "@/content/learning-modules";
 import {
@@ -15,6 +17,85 @@ import {
 } from "@/content/learning-paths";
 
 type LevelFilter = "all" | LearningLevel;
+type StatusFilter = "all" | "available" | "in-progress" | "completed";
+
+interface PathProgressSnapshot {
+  completed: string[];
+  bookmarks: string[];
+}
+
+type DashboardProgressMap = Record<string, PathProgressSnapshot>;
+
+const PROGRESS_EVENT = "cyber-nexus-learning-progress";
+const EMPTY_SNAPSHOT: DashboardProgressMap = {};
+
+let cachedSignature: string | null = null;
+let cachedSnapshot: DashboardProgressMap = EMPTY_SNAPSHOT;
+
+function safeParseSlugList(raw: string | null, validSlugs: Set<string>): string[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return Array.from(
+      new Set(
+        parsed.filter(
+          (v): v is string => typeof v === "string" && validSlugs.has(v)
+        )
+      )
+    );
+  } catch {
+    return [];
+  }
+}
+
+function readAllProgress(): DashboardProgressMap {
+  if (typeof window === "undefined") return EMPTY_SNAPSHOT;
+
+  try {
+    const parts: string[] = [];
+    const next: DashboardProgressMap = {};
+
+    for (const path of authoredLearningPaths) {
+      const pKey = `cyber-nexus:learning-progress:v1:${path.slug}`;
+      const bKey = `cyber-nexus:learning-bookmarks:v1:${path.slug}`;
+      const rawP = window.localStorage.getItem(pKey);
+      const rawB = window.localStorage.getItem(bKey);
+      parts.push(`${path.slug}:${rawP ?? ""}|${rawB ?? ""}`);
+
+      const validSlugs = new Set(path.lessons.map((l) => l.slug));
+      const completed = safeParseSlugList(rawP, validSlugs);
+      const bookmarks = safeParseSlugList(rawB, validSlugs);
+
+      next[path.slug] = { completed, bookmarks };
+    }
+
+    const signature = parts.join(";");
+    if (signature === cachedSignature) {
+      return cachedSnapshot;
+    }
+    cachedSignature = signature;
+    cachedSnapshot = next;
+    return cachedSnapshot;
+  } catch {
+    return EMPTY_SNAPSHOT;
+  }
+}
+
+function subscribeProgress(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => callback();
+  window.addEventListener("storage", handler);
+  window.addEventListener(PROGRESS_EVENT, handler);
+  return () => {
+    window.removeEventListener("storage", handler);
+    window.removeEventListener(PROGRESS_EVENT, handler);
+  };
+}
+
+function getServerSnapshot(): DashboardProgressMap {
+  return EMPTY_SNAPSHOT;
+}
 
 const levelStyles: Record<LearningLevel, string> = {
   beginner:
@@ -32,19 +113,165 @@ const levels: { value: LevelFilter; label: string }[] = [
   { value: "advanced", label: "Advanced" },
 ];
 
+const RECOMMENDED_SLUGS = [
+  "linux-system-basics",
+  "python-basics",
+  "network-basics",
+  "security-basics",
+] as const;
+
 const pathNumbers = new Map<string, string>(
   learningPaths.map(
     (path, index) => [path.slug, String(index + 1).padStart(2, "0")] as const
   )
 );
 
+function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+}
+
 export function LearnCatalog() {
+  const progressMap = useSyncExternalStore(
+    subscribeProgress,
+    readAllProgress,
+    getServerSnapshot
+  );
+
   const [search, setSearch] = useState("");
   const [selectedLevel, setSelectedLevel] = useState<LevelFilter>("all");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   const normalizedSearch = search.trim().toLowerCase();
+
+  // Compute overall learning dashboard metrics
+  const {
+    overallCompletedCount,
+    overallPercent,
+    inProgressPathCount,
+    completedPathCount,
+    continueTarget,
+    bookmarkedLessons,
+  } = useMemo(() => {
+    let totalDone = 0;
+    let startedPaths = 0;
+    let donePaths = 0;
+
+    let resumeCandidate: {
+      pathTitle: string;
+      pathSlug: string;
+      pathLevel: LearningLevel;
+      lessonSlug: string;
+      lessonTitle: string;
+      lessonNumber: number;
+      totalLessonsInPath: number;
+      moduleTitle: string;
+      minutes: number;
+      completedInPath: number;
+      isResuming: boolean;
+    } | null = null;
+
+    const savedBookmarks: Array<{
+      pathSlug: string;
+      pathTitle: string;
+      lessonSlug: string;
+      lessonTitle: string;
+    }> = [];
+
+    for (const path of authoredLearningPaths) {
+      const snap = progressMap[path.slug];
+      const completed = snap?.completed ?? [];
+      const bookmarks = snap?.bookmarks ?? [];
+
+      totalDone += completed.length;
+      if (completed.length > 0 && completed.length < path.lessons.length) {
+        startedPaths += 1;
+      }
+      if (completed.length >= path.lessons.length && path.lessons.length > 0) {
+        donePaths += 1;
+      }
+
+      if (
+        !resumeCandidate &&
+        completed.length > 0 &&
+        completed.length < path.lessons.length
+      ) {
+        const nextIdx = path.lessons.findIndex(
+          (l) => !completed.includes(l.slug)
+        );
+        const nextLesson = nextIdx >= 0 ? path.lessons[nextIdx] : undefined;
+        if (nextLesson) {
+          const mod = path.modules.find((m) =>
+            m.lessonSlugs.includes(nextLesson.slug)
+          );
+          resumeCandidate = {
+            pathTitle: path.title,
+            pathSlug: path.slug,
+            pathLevel: path.level,
+            lessonSlug: nextLesson.slug,
+            lessonTitle: nextLesson.title,
+            lessonNumber: nextIdx + 1,
+            totalLessonsInPath: path.lessons.length,
+            moduleTitle: mod?.title ?? path.category,
+            minutes: nextLesson.minutes,
+            completedInPath: completed.length,
+            isResuming: true,
+          };
+        }
+      }
+
+      for (const bSlug of bookmarks) {
+        const lesson = path.lessons.find((l) => l.slug === bSlug);
+        if (lesson) {
+          savedBookmarks.push({
+            pathSlug: path.slug,
+            pathTitle: path.title,
+            lessonSlug: lesson.slug,
+            lessonTitle: lesson.title,
+          });
+        }
+      }
+    }
+
+    if (!resumeCandidate) {
+      const starterPath = authoredLearningPaths[0];
+      const starterLesson = starterPath?.lessons[0];
+      const starterMod = starterPath?.modules[0];
+      if (starterPath && starterLesson) {
+        const starterCompleted =
+          progressMap[starterPath.slug]?.completed.length ?? 0;
+        resumeCandidate = {
+          pathTitle: starterPath.title,
+          pathSlug: starterPath.slug,
+          pathLevel: starterPath.level,
+          lessonSlug: starterLesson.slug,
+          lessonTitle: starterLesson.title,
+          lessonNumber: 1,
+          totalLessonsInPath: starterPath.lessons.length,
+          moduleTitle: starterMod?.title ?? starterPath.category,
+          minutes: starterLesson.minutes,
+          completedInPath: starterCompleted,
+          isResuming: false,
+        };
+      }
+    }
+
+    const percent =
+      totalAuthoredLessons > 0
+        ? Math.round((totalDone / totalAuthoredLessons) * 100)
+        : 0;
+
+    return {
+      overallCompletedCount: totalDone,
+      overallPercent: percent,
+      inProgressPathCount: startedPaths,
+      completedPathCount: donePaths,
+      continueTarget: resumeCandidate,
+      bookmarkedLessons: savedBookmarks,
+    };
+  }, [progressMap]);
 
   const filteredCategories = useMemo(() => {
     return learningCategories
@@ -55,25 +282,57 @@ export function LearnCatalog() {
       .map((category) => ({
         ...category,
         paths: category.paths.filter((path) => {
-          const matchesAvailability =
-            !onlyAvailable || isAuthoredLearningPath(path.slug);
+          const authored = getAuthoredLearningPath(path.slug);
+          const completedCount = progressMap[path.slug]?.completed.length ?? 0;
+
+          if (statusFilter === "available" && !authored) return false;
+          if (
+            statusFilter === "in-progress" &&
+            (!authored || completedCount === 0)
+          ) {
+            return false;
+          }
+          if (
+            statusFilter === "completed" &&
+            (!authored || completedCount < authored.lessons.length)
+          ) {
+            return false;
+          }
+
           const matchesLevel =
             selectedLevel === "all" || path.level === selectedLevel;
+
+          const authoredTerms = authored
+            ? [
+                ...authored.modules.map((m) => m.title),
+                ...authored.lessons.map((l) => l.title),
+              ]
+            : [];
+
           const searchableContent = [
             path.title,
             path.description,
             category.title,
+            ...authoredTerms,
           ]
             .join(" ")
             .toLowerCase();
+
           const matchesSearch =
             normalizedSearch.length === 0 ||
             searchableContent.includes(normalizedSearch);
-          return matchesAvailability && matchesLevel && matchesSearch;
+
+          return matchesLevel && matchesSearch;
         }),
       }))
       .filter((category) => category.paths.length > 0);
-  }, [normalizedSearch, onlyAvailable, selectedCategory, selectedLevel]);
+  }, [
+    normalizedSearch,
+    progressMap,
+    selectedCategory,
+    selectedLevel,
+    statusFilter,
+  ]);
 
   const visiblePaths = filteredCategories.reduce(
     (total, category) => total + category.paths.length,
@@ -103,25 +362,25 @@ export function LearnCatalog() {
     search.length > 0 ||
     selectedLevel !== "all" ||
     selectedCategory !== "all" ||
-    onlyAvailable;
+    statusFilter !== "all";
 
   function clearFilters() {
     setSearch("");
     setSelectedLevel("all");
     setSelectedCategory("all");
-    setOnlyAvailable(false);
+    setStatusFilter("all");
   }
 
   return (
-    <section className="relative isolate overflow-hidden py-14 sm:py-20">
+    <section className="relative isolate overflow-hidden py-12 sm:py-16 lg:py-20">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-48 top-0 -z-10 h-[500px] w-[500px] rounded-full bg-accent-ink/[0.025] blur-[130px]"
       />
 
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-        {/* Catalogue overview */}
-        <div className="mb-12 grid gap-7 border-b border-border-subtle pb-10 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Learning Dashboard Overview Metrics */}
+        <div className="mb-10 grid gap-6 border-b border-border-subtle pb-9 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <p className="font-mono text-3xl font-semibold text-accent-ink">
               {authoredLearningPaths.length.toString().padStart(2, "0")}
@@ -132,7 +391,7 @@ export function LearnCatalog() {
           </div>
           <div>
             <p className="font-mono text-3xl font-semibold text-text-primary">
-              {totalAuthoredLessons.toString().padStart(2, "0")}
+              {totalAuthoredLessons.toString().padStart(3, "0")}
             </p>
             <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-text-secondary">
               Authored Lessons ({totalLessons} Planned)
@@ -140,18 +399,187 @@ export function LearnCatalog() {
           </div>
           <div>
             <p className="font-mono text-3xl font-semibold text-text-primary">
-              {learningCategories.length.toString().padStart(2, "0")}
+              {overallPercent}%
             </p>
             <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-text-secondary">
-              Technical Domains
+              Your Progress ({overallCompletedCount}/{totalAuthoredLessons})
             </p>
           </div>
           <div>
             <p className="font-mono text-3xl font-semibold text-text-primary">
-              03
+              {bookmarkedLessons.length.toString().padStart(2, "0")}
             </p>
             <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-text-secondary">
-              Skill Levels
+              Saved Bookmarks
+            </p>
+          </div>
+        </div>
+
+        {/* Continue Learning + Recommended Starting Points / Bookmarks */}
+        <div className="mb-12 grid gap-6 lg:grid-cols-12">
+          {/* Continue Learning Card */}
+          {continueTarget && (
+            <div className="relative overflow-hidden rounded-2xl border border-border-emphasis bg-bg-secondary p-6 sm:p-8 lg:col-span-7">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-accent-ink/[0.06] blur-3xl"
+              />
+              <div className="relative flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-accent-ink">
+                  <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  {continueTarget.isResuming
+                    ? "CONTINUE LEARNING"
+                    : "RECOMMENDED START"}
+                </span>
+                <span
+                  className={`rounded-full border px-3 py-0.5 font-mono text-[9px] uppercase tracking-wider ${levelStyles[continueTarget.pathLevel]}`}
+                >
+                  {continueTarget.pathLevel}
+                </span>
+              </div>
+
+              <h2 className="relative mt-4 text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+                {continueTarget.pathTitle}
+              </h2>
+              <p className="relative mt-2 font-mono text-xs text-text-secondary">
+                {continueTarget.moduleTitle} · Lesson{" "}
+                {continueTarget.lessonNumber} of{" "}
+                {continueTarget.totalLessonsInPath} · ~
+                {continueTarget.minutes} min
+              </p>
+              <p className="relative mt-3 text-base font-medium text-text-primary">
+                Next up: {continueTarget.lessonTitle}
+              </p>
+
+              <div className="relative mt-5">
+                <div className="flex items-center justify-between font-mono text-[10px] text-text-secondary">
+                  <span>PATH PROGRESS</span>
+                  <span>
+                    {continueTarget.completedInPath}/
+                    {continueTarget.totalLessonsInPath} LESSONS
+                  </span>
+                </div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-bg-elevated">
+                  <div
+                    className="h-full rounded-full bg-accent-primary transition-all duration-500"
+                    style={{
+                      width: `${Math.round(
+                        (continueTarget.completedInPath /
+                          continueTarget.totalLessonsInPath) *
+                          100
+                      )}%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="relative mt-6 flex flex-wrap items-center gap-3">
+                <Link
+                  href={`/learn/${continueTarget.pathSlug}/${continueTarget.lessonSlug}`}
+                  className="inline-flex items-center gap-2 rounded-lg bg-accent-primary px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-accent-on-primary transition-opacity hover:opacity-90"
+                >
+                  {continueTarget.isResuming
+                    ? "Resume lesson"
+                    : "Start your first lesson"}{" "}
+                  <span aria-hidden="true">→</span>
+                </Link>
+                <Link
+                  href={`/learn/${continueTarget.pathSlug}`}
+                  className="inline-flex items-center gap-2 rounded-lg border border-border-emphasis px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-text-primary transition-colors hover:border-accent-ink/50"
+                >
+                  Path overview
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {/* Right Panel: Bookmarks (when present) or Recommended Starting Points */}
+          <div className="flex flex-col justify-between rounded-2xl border border-border-emphasis bg-bg-secondary p-6 sm:p-7 lg:col-span-5">
+            {bookmarkedLessons.length > 0 ? (
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-accent-ink">
+                    <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                    SAVED BOOKMARKS
+                  </span>
+                  <span className="font-mono text-[10px] text-text-secondary">
+                    {bookmarkedLessons.length} SAVED
+                  </span>
+                </div>
+                <ul className="mt-4 divide-y divide-border-subtle">
+                  {bookmarkedLessons.slice(0, 4).map((item) => (
+                    <li key={`${item.pathSlug}/${item.lessonSlug}`}>
+                      <Link
+                        href={`/learn/${item.pathSlug}/${item.lessonSlug}`}
+                        className="group flex items-center justify-between gap-3 py-2.5 text-sm transition-colors hover:text-accent-ink"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium text-text-primary group-hover:text-accent-ink">
+                            {item.lessonTitle}
+                          </span>
+                          <span className="block font-mono text-[10px] text-text-secondary">
+                            {item.pathTitle}
+                          </span>
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="shrink-0 font-mono text-xs text-text-secondary group-hover:text-accent-ink"
+                        >
+                          →
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-accent-ink">
+                    <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                    WHERE TO START
+                  </span>
+                  <span className="font-mono text-[10px] text-text-secondary">
+                    BEGINNER TRACKS
+                  </span>
+                </div>
+                <ul className="mt-4 divide-y divide-border-subtle">
+                  {RECOMMENDED_SLUGS.map((slug) => {
+                    const p = getAuthoredLearningPath(slug);
+                    if (!p) return null;
+                    return (
+                      <li key={p.slug}>
+                        <Link
+                          href={`/learn/${p.slug}`}
+                          className="group flex items-center justify-between gap-3 py-2.5 transition-colors hover:text-accent-ink"
+                        >
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold text-text-primary group-hover:text-accent-ink">
+                              {p.title}
+                            </span>
+                            <span className="block font-mono text-[10px] text-text-secondary">
+                              {p.category} · {p.lessons.length} lessons
+                            </span>
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="shrink-0 font-mono text-xs text-text-secondary group-hover:text-accent-ink"
+                          >
+                            →
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+
+            <p className="mt-4 border-t border-border-subtle pt-4 text-[11px] leading-relaxed text-text-secondary">
+              Your learning progress, bookmarks and notes are saved locally in
+              this browser. No account is required. Your data is not
+              synchronised across browsers or devices. Clearing browser data
+              may remove your saved learning activity.
             </p>
           </div>
         </div>
@@ -164,7 +592,7 @@ export function LearnCatalog() {
                 htmlFor="learn-search"
                 className="mb-3 block font-mono text-[10px] uppercase tracking-[0.18em] text-text-secondary"
               >
-                Search the learning library
+                Search paths, modules, and lessons
               </label>
               <div className="relative">
                 <svg
@@ -192,7 +620,7 @@ export function LearnCatalog() {
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search cybersecurity, Python, networking, forensics..."
+                  placeholder="Search Linux, Python, subnetting, Wireshark, JWT, EXIF..."
                   className="h-12 w-full rounded-xl border border-border-emphasis bg-bg-elevated pl-11 pr-4 text-sm text-text-primary outline-none transition-colors placeholder:text-text-secondary/70 focus:border-accent-ink"
                 />
               </div>
@@ -274,9 +702,46 @@ export function LearnCatalog() {
             </div>
           </div>
 
-          {/* Difficulty overview & availability toggle */}
+          {/* Learning status filters & difficulty counts */}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-border-subtle pt-5">
-            <div className="flex flex-wrap gap-x-6 gap-y-3">
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { value: "all", label: `All Paths (${learningPaths.length})` },
+                  {
+                    value: "available",
+                    label: `Available (${authoredLearningPaths.length})`,
+                  },
+                  {
+                    value: "in-progress",
+                    label: `My Learning (${inProgressPathCount + completedPathCount})`,
+                  },
+                  {
+                    value: "completed",
+                    label: `Completed (${completedPathCount})`,
+                  },
+                ] as const
+              ).map((tab) => {
+                const active = statusFilter === tab.value;
+                return (
+                  <button
+                    key={tab.value}
+                    type="button"
+                    onClick={() => setStatusFilter(tab.value)}
+                    aria-pressed={active}
+                    className={`cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+                      active
+                        ? "border-accent-primary bg-accent-primary font-semibold text-accent-on-primary"
+                        : "border-border-emphasis bg-bg-elevated text-text-secondary hover:border-accent-ink/50 hover:text-text-primary"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
               {levels.slice(1).map((level) => (
                 <div key={level.value} className="flex items-center gap-2">
                   <span
@@ -294,19 +759,6 @@ export function LearnCatalog() {
                 </div>
               ))}
             </div>
-
-            <button
-              type="button"
-              onClick={() => setOnlyAvailable((prev) => !prev)}
-              aria-pressed={onlyAvailable}
-              className={`cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors ${
-                onlyAvailable
-                  ? "border-accent-primary bg-accent-primary font-semibold text-accent-on-primary"
-                  : "border-border-emphasis bg-bg-elevated text-text-secondary hover:border-accent-ink/50 hover:text-text-primary"
-              }`}
-            >
-              Available Now ({authoredLearningPaths.length})
-            </button>
           </div>
         </div>
 
@@ -363,73 +815,115 @@ export function LearnCatalog() {
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                  {category.paths.map((path) => (
-                    <article
-                      key={path.slug}
-                      data-cursor="card"
-                      className="group relative flex min-h-[245px] flex-col overflow-hidden rounded-2xl border border-border-emphasis bg-bg-secondary p-6 transition-all duration-300 hover:-translate-y-1 hover:border-accent-ink/50 hover:shadow-[0_18px_50px_rgba(0,0,0,0.22)]"
-                    >
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -right-14 -top-14 h-40 w-40 rounded-full bg-accent-ink/[0.035] blur-3xl transition-all duration-500 group-hover:bg-accent-ink/[0.10]"
-                      />
+                  {category.paths.map((path) => {
+                    const authored = getAuthoredLearningPath(path.slug);
+                    const completedCount =
+                      progressMap[path.slug]?.completed.length ?? 0;
+                    const pathPercent = authored
+                      ? Math.round(
+                          (completedCount / authored.lessons.length) * 100
+                        )
+                      : 0;
+                    const duration = authored
+                      ? formatDuration(getTotalMinutes(authored))
+                      : null;
 
-                      <div className="relative flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] tracking-[0.16em] text-text-secondary">
-                          PATH / {pathNumbers.get(path.slug)}
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`rounded-full border px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-wider ${
-                              isAuthoredLearningPath(path.slug)
-                                ? "border-accent-ink/40 bg-accent-surface text-accent-surface-ink"
-                                : "border-border-subtle bg-bg-elevated text-text-secondary"
-                            }`}
-                          >
-                            {isAuthoredLearningPath(path.slug)
-                              ? "Available"
-                              : "Planned"}
+                    return (
+                      <article
+                        key={path.slug}
+                        data-cursor="card"
+                        className="group relative flex min-h-[265px] flex-col overflow-hidden rounded-2xl border border-border-emphasis bg-bg-secondary p-6 transition-all duration-300 hover:-translate-y-1 hover:border-accent-ink/50 hover:shadow-[0_18px_50px_rgba(0,0,0,0.22)]"
+                      >
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -right-14 -top-14 h-40 w-40 rounded-full bg-accent-ink/[0.035] blur-3xl transition-all duration-500 group-hover:bg-accent-ink/[0.10]"
+                        />
+
+                        <div className="relative flex items-center justify-between gap-2">
+                          <span className="font-mono text-[10px] tracking-[0.16em] text-text-secondary">
+                            PATH / {pathNumbers.get(path.slug)}
                           </span>
-                          <span
-                            className={`rounded-full border px-3 py-0.5 font-mono text-[9px] uppercase tracking-wider ${levelStyles[path.level]}`}
-                          >
-                            {path.level}
-                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`rounded-full border px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-wider ${
+                                authored
+                                  ? "border-accent-ink/40 bg-accent-surface text-accent-surface-ink"
+                                  : "border-border-subtle bg-bg-elevated text-text-secondary"
+                              }`}
+                            >
+                              {authored ? "Available" : "Planned"}
+                            </span>
+                            <span
+                              className={`rounded-full border px-3 py-0.5 font-mono text-[9px] uppercase tracking-wider ${levelStyles[path.level]}`}
+                            >
+                              {path.level}
+                            </span>
+                          </div>
                         </div>
-                      </div>
 
-                      <h3 className="relative mt-7 text-xl font-semibold tracking-tight text-text-primary transition-colors duration-300 group-hover:text-accent-ink">
-                        {path.title}
-                      </h3>
+                        <h3 className="relative mt-6 text-xl font-semibold tracking-tight text-text-primary transition-colors duration-300 group-hover:text-accent-ink">
+                          {path.title}
+                        </h3>
 
-                      <p className="relative mt-3 flex-1 text-sm leading-6 text-text-secondary">
-                        {path.description}
-                      </p>
+                        <p className="relative mt-3 flex-1 text-sm leading-6 text-text-secondary">
+                          {path.description}
+                        </p>
 
-                      <div className="relative mt-6 flex items-center justify-between border-t border-border-subtle pt-5">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-lg font-semibold tabular-nums text-text-primary">
-                            {String(path.lessons).padStart(2, "0")}
-                          </span>
-                          <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-text-secondary">
-                            Lessons
-                          </span>
-                        </div>
-                        {isAuthoredLearningPath(path.slug) ? (
-                          <Link
-                            href={`/learn/${path.slug}`}
-                            className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent-ink transition-opacity hover:opacity-80"
-                          >
-                            Open path <span aria-hidden="true">→</span>
-                          </Link>
-                        ) : (
-                          <span className="font-mono text-[9px] uppercase tracking-wider text-text-secondary">
-                            Coming soon
-                          </span>
+                        {authored && completedCount > 0 && (
+                          <div className="relative mt-4">
+                            <div className="flex items-center justify-between font-mono text-[10px] text-accent-ink">
+                              <span>
+                                {completedCount}/{authored.lessons.length} DONE
+                              </span>
+                              <span>{pathPercent}%</span>
+                            </div>
+                            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-bg-elevated">
+                              <div
+                                className="h-full rounded-full bg-accent-primary"
+                                style={{ width: `${pathPercent}%` }}
+                              />
+                            </div>
+                          </div>
                         )}
-                      </div>
-                    </article>
-                  ))}
+
+                        <div className="relative mt-5 flex items-center justify-between border-t border-border-subtle pt-4">
+                          <div className="flex flex-wrap items-center gap-3">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-mono text-base font-semibold tabular-nums text-text-primary">
+                                {String(path.lessons).padStart(2, "0")}
+                              </span>
+                              <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-text-secondary">
+                                Lessons
+                              </span>
+                            </div>
+                            {authored && duration && (
+                              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-text-secondary">
+                                <Clock className="h-3 w-3" aria-hidden="true" />
+                                {authored.modules.length} mod · {duration}
+                              </span>
+                            )}
+                          </div>
+                          {authored ? (
+                            <Link
+                              href={`/learn/${path.slug}`}
+                              className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent-ink transition-opacity hover:opacity-80"
+                            >
+                              {completedCount >= authored.lessons.length
+                                ? "Review"
+                                : completedCount > 0
+                                ? "Continue"
+                                : "Open path"}{" "}
+                              <span aria-hidden="true">→</span>
+                            </Link>
+                          ) : (
+                            <span className="font-mono text-[9px] uppercase tracking-wider text-text-secondary">
+                              Coming soon
+                            </span>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
               </section>
             );
@@ -443,8 +937,8 @@ export function LearnCatalog() {
               No learning paths found.
             </p>
             <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-text-secondary">
-              Try another search term or adjust your selected domain and
-              difficulty filters.
+              Try another search term or adjust your selected domain, difficulty,
+              or status filters.
             </p>
             <button
               type="button"

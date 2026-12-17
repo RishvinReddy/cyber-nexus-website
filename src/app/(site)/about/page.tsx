@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { InstagramIcon } from "@/components/ui/InstagramIcon";
+import { Mail } from "lucide-react";
 import { siteConfig } from "@/content/site";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { CyberNexusMark } from "@/components/layout/CyberNexusMark";
 import { Button } from "@/components/ui/button";
 import { MagneticButton } from "@/components/interactions/MagneticButton";
 
@@ -72,22 +75,20 @@ function IdentityArtwork() {
       className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
     >
       {/* Outer orbital rings */}
-      <div className="absolute h-[310px] w-[310px] rounded-full border border-accent-ink/15" />
-      <div className="absolute h-[250px] w-[250px] rounded-full border border-accent-ink/20" />
-      <div className="absolute h-[180px] w-[180px] rounded-full border border-dashed border-accent-ink/25" />
+      <div className="absolute h-[320px] w-[320px] rounded-full border border-accent-ink/15" />
+      <div className="absolute h-[265px] w-[265px] rounded-full border border-accent-ink/20" />
+      <div className="absolute h-[215px] w-[215px] rounded-full border border-dashed border-accent-ink/25" />
 
       {/* Orbital markers */}
-      <div className="absolute h-[310px] w-[310px] animate-[spin_35s_linear_infinite] rounded-full motion-reduce:animate-none">
+      <div className="absolute h-[320px] w-[320px] animate-[spin_35s_linear_infinite] rounded-full motion-reduce:animate-none">
         <span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 rounded-full bg-accent-ink shadow-[0_0_15px_var(--accent-ink)]" />
         <span className="absolute bottom-10 right-5 h-1.5 w-1.5 rounded-full bg-accent-ink/70" />
       </div>
 
       {/* Center identity */}
-      <div className="relative flex h-32 w-32 items-center justify-center rounded-full border border-accent-ink/30 bg-accent-surface shadow-[0_0_80px_color-mix(in_srgb,var(--accent-ink)_10%,transparent)]">
+      <div className="relative flex h-44 w-44 items-center justify-center rounded-full border border-accent-ink/30 bg-accent-surface shadow-[0_0_80px_color-mix(in_srgb,var(--accent-ink)_10%,transparent)]">
         <div className="absolute inset-2 rounded-full border border-accent-ink/15" />
-        <span className="font-heading text-5xl font-bold tracking-tighter text-text-primary">
-          CN<span className="text-accent-ink">.</span>
-        </span>
+        <CyberNexusMark className="relative h-36 w-36" />
       </div>
     </div>
   );
@@ -163,6 +164,26 @@ export default function AboutPage() {
                     →
                   </span>
                 </Link>
+
+                <a
+                  href={siteConfig.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Woxsen Cyber Nexus on Instagram"
+                  className="inline-flex items-center gap-2 font-mono text-xs text-text-secondary transition-colors hover:text-accent-ink"
+                >
+                  <InstagramIcon className="h-4 w-4" />
+                  <span>@woxsen_cybernexus</span>
+                </a>
+
+                <a
+                  href={siteConfig.emailUrl}
+                  aria-label="Email Woxsen Cyber Nexus"
+                  className="inline-flex items-center gap-2 font-mono text-xs text-text-secondary transition-colors hover:text-accent-ink"
+                >
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                  <span>{siteConfig.email}</span>
+                </a>
               </div>
             </div>
 
