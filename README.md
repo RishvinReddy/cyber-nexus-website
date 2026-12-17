@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./public/images/og-preview.png" alt="Cyber Nexus — Build, Secure, Innovate" width="640" />
+</p>
+
 # Cyber Nexus — Official Website
 
 A student-led technical community at **Woxsen University** exploring cybersecurity, blockchain, Internet of Things (IoT), and software engineering through hands-on learning, research, and collaboration.
