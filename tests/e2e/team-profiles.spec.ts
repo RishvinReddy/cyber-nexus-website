@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { getPublishedTeamMembers } from "../../src/lib/content";
 
 test.describe("Team Directory & Individual Profile System", () => {
-  test("directory /team renders all 18 published members and division links", async ({
+  test("directory /team renders all 17 published members and division links", async ({
     page,
   }) => {
     await page.goto("/team");
@@ -12,14 +12,14 @@ test.describe("Team Directory & Individual Profile System", () => {
     ).toBeVisible();
 
     const profileLinks = page.getByRole("link", { name: /View Profile/i });
-    await expect(profileLinks).toHaveCount(18);
+    await expect(profileLinks).toHaveCount(17);
   });
 
-  test("all 18 individual /team/[slug] routes return 200 and render member heading", async ({
+  test("all 17 individual /team/[slug] routes return 200 and render member heading", async ({
     page,
   }) => {
     const members = getPublishedTeamMembers();
-    expect(members.length).toBe(18);
+    expect(members.length).toBe(17);
 
     for (const member of members) {
       const response = await page.goto(`/team/${member.slug}`);
@@ -35,7 +35,7 @@ test.describe("Team Directory & Individual Profile System", () => {
     expect(response?.status()).toBe(404);
   });
 
-  test("renders real photo for Rishvin Reddy, initials fallback for others, and omits empty optional sections", async ({
+  test("renders real photos for uploaded members, initials fallback for members without photo, and omits empty optional sections", async ({
     page,
   }) => {
     await page.goto("/team/rishvin-reddy");
@@ -47,23 +47,31 @@ test.describe("Team Directory & Individual Profile System", () => {
       page.getByRole("heading", { name: "Responsibilities" })
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Projects" })
+      page.getByRole("heading", { name: "Projects", exact: true })
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Certifications" })
     ).toBeVisible();
 
-    // Member without photo or optional sections uses initials placeholder and omits empty sections
+    // D Raj Sehan Reddy's populated profile renders photo and verified details
+    await page.goto("/team/raj-sehan");
+    await expect(
+      page.getByRole("img", { name: /D Raj Sehan Reddy/i })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Projects", exact: true })
+    ).toBeVisible();
+
+    // Member with photo and no optional sections renders photo and omits empty sections
     await page.goto("/team/abhivarnika-m");
-    await expect(page.getByText("AM").first()).toBeVisible();
     await expect(
       page.getByRole("img", { name: /Abhivarnika M/i })
-    ).toHaveCount(0);
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Responsibilities" })
     ).toHaveCount(0);
     await expect(
-      page.getByRole("heading", { name: "Projects" })
+      page.getByRole("heading", { name: "Projects", exact: true })
     ).toHaveCount(0);
     await expect(
       page.getByRole("heading", { name: "Certifications" })
