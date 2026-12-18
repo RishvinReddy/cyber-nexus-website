@@ -20,7 +20,7 @@ export default function EventsPage() {
       <PageHeader
         eyebrow="EVENTS & ACTIVITIES"
         title="Workshops, briefings, and competitions."
-        description="Confirmed schedules, venues, eligibility requirements, and registration statuses for Cyber Nexus activities."
+        description="Upcoming and past Cyber Nexus activities, including tentative announcements and confirmed event schedules, venues, eligibility requirements, and registration statuses."
         breadcrumbs={[{ label: "Events" }]}
       />
 

@@ -44,8 +44,8 @@ export const registrationCategories: readonly RegistrationCategory[] = [
     code: "REG / 02",
     title: "Hackathons",
     description:
-      "Individual and team-based innovation and software development competitions.",
-    status: "Not Scheduled",
+      "Cyber Nexus Virtual Hackathon 2027 is tentatively planned for 5–7 March 2027, with registration details to be announced soon.",
+    status: "Upcoming",
   },
   {
     id: "workshops",

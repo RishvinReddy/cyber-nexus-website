@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import { InstagramIcon } from "@/components/ui/InstagramIcon";
+import { LinkedInIcon } from "@/components/ui/LinkedInIcon";
 import { siteConfig } from "@/content/site";
 import { CyberNexusMark } from "@/components/layout/CyberNexusMark";
 
@@ -76,6 +77,9 @@ export function Footer() {
                         {social.label === "Instagram" && (
                           <InstagramIcon size={16} />
                         )}
+                        {social.label === "LinkedIn" && (
+                          <LinkedInIcon size={16} />
+                        )}
                         <span>{social.handle ?? social.label}</span>
                       </a>
                     </li>
@@ -96,7 +100,10 @@ export function Footer() {
             {siteConfig.institution}. All public content verified by club
             leadership.
           </p>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-5">
+            <Link href="/sitemap" className="hover:text-accent-ink">
+              Sitemap
+            </Link>
             <Link href="/privacy" className="hover:text-accent-ink">
               Privacy Policy
             </Link>

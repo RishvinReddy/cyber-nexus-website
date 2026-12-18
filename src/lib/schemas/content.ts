@@ -39,7 +39,8 @@ export const EventSchema = z.object({
   category: z.string().min(1),
   timeframe: z.enum(["upcoming", "past"]),
   dateLabel: z.string().min(1),
-  timezone: z.string().min(1),
+  dateStatus: z.enum(["tentative", "confirmed"]).optional(),
+  timezone: z.string().min(1).optional(),
   mode: z.enum(["On-Campus", "Online", "Hybrid"]),
   venue: z.string().min(1),
   eligibility: z.string().min(1),
@@ -47,6 +48,51 @@ export const EventSchema = z.object({
   registrationUrl: z.string().url().optional(),
   summary: z.string().min(1),
   agenda: z.array(z.string().min(1)).optional(),
+  tagline: z.string().min(1).optional(),
+  overview: z.array(z.string().min(1)).optional(),
+  highlights: z
+    .array(
+      z.object({
+        title: z.string().min(1),
+        description: z.string().min(1),
+      })
+    )
+    .optional(),
+  focusAreas: z
+    .array(
+      z.object({
+        title: z.string().min(1),
+        description: z.string().min(1),
+      })
+    )
+    .optional(),
+  schedule: z
+    .array(
+      z.object({
+        day: z.string().min(1),
+        title: z.string().min(1),
+        dateLabel: z.string().min(1).optional(),
+        items: z.array(z.string().min(1)).min(1),
+      })
+    )
+    .optional(),
+  developmentSteps: z.array(z.string().min(1)).optional(),
+  detailsPending: z
+    .array(
+      z.object({
+        item: z.string().min(1),
+        status: z.string().min(1),
+      })
+    )
+    .optional(),
+  faqs: z
+    .array(
+      z.object({
+        question: z.string().min(1),
+        answer: z.string().min(1),
+      })
+    )
+    .optional(),
 });
 
 const SafeHttpUrlSchema = z

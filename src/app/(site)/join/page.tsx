@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import { InstagramIcon } from "@/components/ui/InstagramIcon";
+import { LinkedInIcon } from "@/components/ui/LinkedInIcon";
 import { siteConfig } from "@/content/site";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/badge";
@@ -178,6 +179,17 @@ function MembershipStatusCard() {
           >
             <InstagramIcon className="h-4 w-4" />
             <span>Follow @woxsen_cybernexus</span>
+          </a>
+        </Button>
+        <Button asChild variant="secondary" className="w-full">
+          <a
+            href={siteConfig.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Follow Woxsen Cyber Nexus on LinkedIn"
+          >
+            <LinkedInIcon className="h-4 w-4" />
+            <span>Follow on LinkedIn</span>
           </a>
         </Button>
         <Button asChild variant="outline" className="w-full">

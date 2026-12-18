@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InstagramIcon } from "@/components/ui/InstagramIcon";
+import { LinkedInIcon } from "@/components/ui/LinkedInIcon";
 import { Mail } from "lucide-react";
 import { siteConfig } from "@/content/site";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -174,6 +175,17 @@ export default function AboutPage() {
                 >
                   <InstagramIcon className="h-4 w-4" />
                   <span>@woxsen_cybernexus</span>
+                </a>
+
+                <a
+                  href={siteConfig.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Woxsen Cyber Nexus on LinkedIn"
+                  className="inline-flex items-center gap-2 font-mono text-xs text-text-secondary transition-colors hover:text-accent-ink"
+                >
+                  <LinkedInIcon className="h-4 w-4" />
+                  <span>LinkedIn</span>
                 </a>
 
                 <a

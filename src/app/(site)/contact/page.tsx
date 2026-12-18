@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import { InstagramIcon } from "@/components/ui/InstagramIcon";
+import { LinkedInIcon } from "@/components/ui/LinkedInIcon";
 import { siteConfig } from "@/content/site";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -67,6 +68,9 @@ export default function ContactPage() {
                       >
                         {social.label === "Instagram" && (
                           <InstagramIcon className="h-4 w-4" />
+                        )}
+                        {social.label === "LinkedIn" && (
+                          <LinkedInIcon className="h-4 w-4" />
                         )}
                         <span>
                           {social.label}

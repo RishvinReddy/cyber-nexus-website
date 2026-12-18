@@ -8,7 +8,12 @@ export function EventCard({ event }: { event: EventItem }) {
     <article className="flex flex-col justify-between rounded-2xl border border-border-emphasis bg-bg-secondary p-6 transition-colors hover:border-accent-ink">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge variant="default">{event.category}</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="default">{event.category}</Badge>
+            {event.dateStatus === "tentative" && (
+              <Badge variant="outline">Tentative Dates</Badge>
+            )}
+          </div>
           <Badge
             variant={event.registrationStatus === "Open" ? "accent" : "outline"}
           >
@@ -29,7 +34,8 @@ export function EventCard({ event }: { event: EventItem }) {
           <p className="flex items-center gap-2">
             <Calendar className="h-3.5 w-3.5 text-accent-ink" aria-hidden="true" />
             <span>
-              {event.dateLabel} ({event.timezone})
+              {event.dateLabel}
+              {event.timezone ? ` (${event.timezone})` : ""}
             </span>
           </p>
           <p className="flex items-center gap-2">

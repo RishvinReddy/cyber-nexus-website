@@ -33,15 +33,74 @@ test.describe("Cyber Nexus Website — Core E2E & Accessibility", () => {
   }) => {
     await page.goto("/");
 
-    const learnTab = page.getByRole("tab", { name: /Learn/i });
+    const journey = page.locator("#journey");
+    await expect(
+      journey.getByRole("heading", {
+        level: 2,
+        name: "From curiosity to capability.",
+      })
+    ).toBeVisible();
+
+    const discoverTab = journey.getByRole("tab", { name: /Discover/i });
+    await expect(discoverTab).toHaveAttribute("aria-selected", "true");
+    await expect(
+      journey.getByRole("link", { name: /Explore Domains/i })
+    ).toHaveAttribute("href", "/domains");
+
+    const learnTab = journey.getByRole("tab", { name: /Learn/i });
     await learnTab.click();
     await expect(learnTab).toHaveAttribute("aria-selected", "true", { timeout: 5000 });
-    await expect(page.getByRole("tabpanel")).toContainText("STAGE 02");
+    await expect(journey.getByRole("tabpanel")).toContainText("STAGE 02");
+    await expect(
+      journey.getByRole("link", { name: /Explore Learning/i })
+    ).toHaveAttribute("href", "/learn");
 
     await learnTab.press("ArrowRight");
-    const buildTab = page.getByRole("tab", { name: /Build/i });
+    const buildTab = journey.getByRole("tab", { name: /Build/i });
     await expect(buildTab).toHaveAttribute("aria-selected", "true", { timeout: 5000 });
-    await expect(page.getByRole("tabpanel")).toContainText("STAGE 03");
+    await expect(buildTab).toBeFocused();
+    await expect(journey.getByRole("tabpanel")).toContainText("STAGE 03");
+    await expect(
+      journey.getByRole("link", { name: /Explore Projects/i })
+    ).toHaveAttribute("href", "/projects");
+
+    await buildTab.press("End");
+    const competeTab = journey.getByRole("tab", { name: /Compete/i });
+    await expect(competeTab).toHaveAttribute("aria-selected", "true", { timeout: 5000 });
+    await expect(competeTab).toBeFocused();
+    await expect(journey.getByRole("tabpanel")).toContainText("STAGE 04");
+    await expect(
+      journey.getByRole("link", { name: /Explore Events/i })
+    ).toHaveAttribute("href", "/events");
+
+    await competeTab.press("Home");
+    await expect(discoverTab).toHaveAttribute("aria-selected", "true", { timeout: 5000 });
+    await expect(discoverTab).toBeFocused();
+  });
+
+  test("what-we-do section renders six activity formats and supporting links", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const section = page.locator("#what-we-do");
+    await expect(
+      section.getByRole("heading", {
+        level: 2,
+        name: "Where technical curiosity becomes collective practice.",
+      })
+    ).toBeVisible();
+
+    await expect(section.locator("article")).toHaveCount(6);
+    await expect(
+      section.getByRole("link", { name: /Learning Academy/i })
+    ).toHaveAttribute("href", "/learn");
+    await expect(
+      section.getByRole("link", { name: /Projects & Engineering/i })
+    ).toHaveAttribute("href", "/projects");
+    await expect(
+      section.getByRole("link", { name: /Events & Activities/i })
+    ).toHaveAttribute("href", "/events");
   });
 
   test("theme toggle switches between dark and light modes and persists", async ({
@@ -90,10 +149,10 @@ test.describe("Cyber Nexus Website — Core E2E & Accessibility", () => {
     await expect(dock).toHaveAttribute("data-dock-state", "compact", { timeout: 5000 });
   });
 
-  test("no horizontal overflow on mobile (375px), tablet (768px), and desktop (1280px)", async ({
+  test("no horizontal overflow on mobile (360px, 390px), tablet (768px, 1024px), and desktop (1280px, 1440px)", async ({
     page,
   }) => {
-    for (const width of [375, 768, 1280]) {
+    for (const width of [360, 390, 768, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/");
       const overflow = await page.evaluate(

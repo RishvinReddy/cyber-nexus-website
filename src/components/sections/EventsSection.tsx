@@ -1,10 +1,17 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getEvents } from "@/lib/content";
+import { activeRegistrations } from "@/content/registrations";
 import { EventCard } from "@/components/cards/EventCard";
 
 export function EventsSection() {
   const events = getEvents();
+  const hasActiveRegistrations = activeRegistrations.length > 0;
+
+  if (events.length === 0 && !hasActiveRegistrations) {
+    return null;
+  }
+
   const upcoming = events.filter((e) => e.timeframe === "upcoming");
   const past = events.filter((e) => e.timeframe === "past");
 
@@ -61,14 +68,34 @@ export function EventsSection() {
             )}
           </div>
         ) : (
-          <div className="mt-10 border-l-2 border-border-emphasis pl-5 py-1">
-            <h3 className="text-lg font-semibold text-text-primary">
-              Confirmed events will be announced here
-            </h3>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-secondary">
-              Events are published only after dates, timezones, venues, and
-              registration links are confirmed by club leadership.
-            </p>
+          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {activeRegistrations.slice(0, 3).map((reg) => (
+              <article
+                key={reg.id}
+                className="flex flex-col justify-between rounded-2xl border border-border-emphasis bg-bg-secondary p-6"
+              >
+                <div>
+                  <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
+                    {reg.mode} · {reg.scheduleLabel}
+                  </p>
+                  <h3 className="mt-2 text-lg font-bold text-text-primary">
+                    {reg.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+                    {reg.summary}
+                  </p>
+                </div>
+                <div className="mt-5">
+                  <Link
+                    href="/register"
+                    className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-accent-ink underline underline-offset-4 hover:text-text-primary"
+                  >
+                    View registration
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </article>
+            ))}
           </div>
         )}
       </div>

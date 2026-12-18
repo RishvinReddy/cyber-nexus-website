@@ -13,11 +13,17 @@ export const siteConfig = {
   membershipStatusNote:
     "Membership intake windows and application links are published here once confirmed by club leadership.",
   instagramUrl: "https://www.instagram.com/woxsen_cybernexus/",
+  linkedinUrl: "https://www.linkedin.com/company/cybernexuswoxsen/",
   socialLinks: [
     {
       label: "Instagram",
       handle: "@woxsen_cybernexus",
       href: "https://www.instagram.com/woxsen_cybernexus/",
+    },
+    {
+      label: "LinkedIn",
+      handle: "Cyber Nexus",
+      href: "https://www.linkedin.com/company/cybernexuswoxsen/",
     },
   ] as Array<{ label: string; handle?: string; href: string }>,
   navLinks: [

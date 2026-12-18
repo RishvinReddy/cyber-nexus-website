@@ -6,6 +6,10 @@ import { AchievementCard } from "@/components/cards/AchievementCard";
 export function AchievementsSection() {
   const achievements = getAchievements();
 
+  if (achievements.length === 0) {
+    return null;
+  }
+
   return (
     <section
       id="achievements"
